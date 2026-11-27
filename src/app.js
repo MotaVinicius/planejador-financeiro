@@ -6,6 +6,7 @@ import authRouter from "./routes/auth.routes.js";
 import membersRouter from "./routes/members.routes.js";
 import expenseGroupsRouter from "./routes/expense-groups.routes.js";
 import expenseItemsRouter from "./routes/expense-items.routes.js";
+import itemLinksRouter from "./routes/item-links.routes.js";
 
 const app = express();
 
@@ -24,5 +25,6 @@ app.use("/api/auth", authRouter);
 app.use("/api/projects/:projectId/members", membersRouter);
 app.use("/api/projects/:projectId/expense-groups", expenseGroupsRouter);
 app.use("/api/projects/:projectId/expense-groups/:groupId/items", expenseItemsRouter);
+app.use("/api/projects/:projectId/expense-groups/:groupId/items/:itemId/links", itemLinksRouter);
 
 export default app;
