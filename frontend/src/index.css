@@ -1,0 +1,60 @@
+
+@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap");
+
+:root {
+  font-family: "DM Sans", sans-serif;
+  color: #edf1fa;
+  background: #090b12;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+
+  font-optical-sizing: auto;
+  font-weight: 400;
+
+  --bg-main: #090b12;
+  --bg-sidebar: #080a10;
+  --bg-card: #151a27;
+  --bg-card-hover: #1a2030;
+  --border: rgba(148, 163, 184, 0.13);
+  --text-primary: #edf1fa;
+  --text-secondary: #929db2;
+  --text-muted: #667085;
+  --cyan: #22d3ee;
+  --purple: #a78bfa;
+  --green: #4ade80;
+  --gradient: linear-gradient(110deg, #22d3ee 0%, #6366f1 52%, #a78bfa 100%);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse at 75% 0%, rgba(99, 102, 241, 0.08), transparent 38%),
+    var(--bg-main);
+}
+
+button,
+a {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+::selection {
+  background: rgba(34, 211, 238, 0.25);
+  color: #fff;
+}
