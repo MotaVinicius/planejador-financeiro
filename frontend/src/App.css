@@ -1,4 +1,3 @@
-
 #root {
   min-height: 100vh;
 }
@@ -88,11 +87,9 @@
 }
 
 .nav-item.active {
-  background: linear-gradient(
-    100deg,
-    rgba(34, 211, 238, 0.13),
-    rgba(99, 102, 241, 0.09)
-  );
+  background: linear-gradient(100deg,
+      rgba(34, 211, 238, 0.13),
+      rgba(99, 102, 241, 0.09));
   color: var(--cyan);
   border-left: 3px solid var(--cyan);
   padding-left: 8px;
@@ -358,7 +355,7 @@
   margin-bottom: 18px;
 }
 
-.metric-top > span {
+.metric-top>span {
   color: var(--text-secondary);
   font-size: 11px;
 }
@@ -393,7 +390,7 @@
   background: rgba(34, 211, 238, 0.1);
 }
 
-.metric-card > strong {
+.metric-card>strong {
   display: block;
   font-size: clamp(17px, 1.6vw, 22px);
   letter-spacing: -0.7px;
@@ -415,7 +412,7 @@
   border-color: rgba(34, 211, 238, 0.2);
 }
 
-.highlight-card > strong {
+.highlight-card>strong {
   color: var(--cyan);
   text-shadow: 0 0 16px rgba(34, 211, 238, 0.15);
 }
@@ -481,7 +478,7 @@
 }
 
 .budget-values div span,
-.budget-values > span {
+.budget-values>span {
   display: block;
   color: var(--text-secondary);
   font-size: 10px;
@@ -696,11 +693,11 @@
     margin-bottom: 40px;
   }
 
-  .brand > div:last-child,
+  .brand>div:last-child,
   .sidebar-label,
   .nav-item span,
   .user-info,
-  .sidebar-bottom > svg {
+  .sidebar-bottom>svg {
     display: none;
   }
 
@@ -769,7 +766,7 @@
     margin-bottom: 13px;
   }
 
-  .metric-card > strong {
+  .metric-card>strong {
     font-size: 17px;
   }
 
@@ -1087,4 +1084,308 @@
     width: 100%;
     justify-content: center;
   }
+}
+
+
+/* CADASTRO DE ITENS */
+
+.add-item-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 11px;
+  color: #22D3EE;
+  background: rgba(34, 211, 238, 0.08);
+  border: 1px solid rgba(34, 211, 238, 0.18);
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.add-item-button:hover {
+  background: rgba(34, 211, 238, 0.16);
+}
+
+.item-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.item-form-grid>div {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.item-modal {
+  max-width: 560px;
+}
+
+@media (max-width: 600px) {
+  .item-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .add-item-button span {
+    display: none;
+  }
+
+  .add-item-button {
+    padding: 8px;
+  }
+}
+
+
+/* EXPANSÃO DOS GRUPOS E LISTAGEM DE ITENS */
+
+.group-card {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.group-card:last-of-type {
+  border-bottom: none;
+}
+
+.group-expand-button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  color: inherit;
+  background: transparent;
+  border: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.group-chevron {
+  flex-shrink: 0;
+  color: #8b95a7;
+  transition: transform 0.2s ease;
+}
+
+.group-chevron.expanded {
+  transform: rotate(180deg);
+  color: #22D3EE;
+}
+
+.group-items-container {
+  padding: 4px 0 14px 42px;
+}
+
+.items-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.expense-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid rgba(255, 255, 255, 0.055);
+  border-radius: 10px;
+}
+
+.expense-item-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  color: #22D3EE;
+  background: rgba(34, 211, 238, 0.09);
+  border-radius: 9px;
+}
+
+.expense-item-info {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.expense-item-info strong {
+  color: #e5e7eb;
+  font-size: 13px;
+}
+
+.expense-item-info span,
+.expense-item-values span {
+  color: #8b95a7;
+  font-size: 11px;
+}
+
+.expense-item-info small {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: #8b95a7;
+  font-size: 11px;
+}
+
+.expense-item-values {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 3px;
+}
+
+.expense-item-values strong {
+  color: #e5e7eb;
+  font-size: 13px;
+}
+
+.expense-item-values small {
+  color: #8b95a7;
+  font-size: 10px;
+}
+
+.item-status {
+  padding: 5px 8px;
+  border-radius: 20px;
+  font-size: 10px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.item-status.pending {
+  color: #fbbf24;
+  background: rgba(251, 191, 36, 0.1);
+}
+
+.item-status.in-progress {
+  color: #22D3EE;
+  background: rgba(34, 211, 238, 0.1);
+}
+
+.item-status.completed {
+  color: #4ade80;
+  background: rgba(74, 222, 128, 0.1);
+}
+
+.items-empty,
+.items-loading {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 15px;
+  color: #8b95a7;
+  font-size: 12px;
+}
+
+.items-loading svg {
+  animation: items-spin 1s linear infinite;
+}
+
+.items-error {
+  padding: 12px;
+  color: #f87171;
+  font-size: 12px;
+}
+
+@keyframes items-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 600px) {
+  .group-items-container {
+    padding-left: 8px;
+  }
+
+  .expense-item {
+    flex-wrap: wrap;
+  }
+
+  .expense-item-values {
+    align-items: flex-start;
+    margin-left: 48px;
+  }
+
+  .item-status {
+    margin-left: auto;
+  }
+}
+
+
+/* Modal de confirmação de exclusão */
+.delete-item-modal {
+  max-width: 440px;
+}
+
+.delete-modal-icon {
+  color: #ff647c;
+  background: rgba(255, 100, 124, 0.12);
+}
+
+.delete-item-warning {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px;
+  margin: 22px 0;
+  border: 1px solid rgba(255, 100, 124, 0.2);
+  border-radius: 12px;
+  background: rgba(255, 100, 124, 0.06);
+  color: #ff8798;
+}
+
+.delete-item-warning>svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.delete-item-warning strong {
+  display: block;
+  color: #f1f1f5;
+  margin-bottom: 5px;
+}
+
+.delete-item-warning p {
+  margin: 0;
+  color: #a5a5b5;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.delete-confirm-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 16px;
+  border: 1px solid rgba(255, 100, 124, 0.35);
+  border-radius: 9px;
+  background: #d94360;
+  color: white;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s, opacity 0.2s;
+}
+
+.delete-confirm-button:hover:not(:disabled) {
+  background: #bd304d;
+}
+
+.delete-confirm-button:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.delete-spinner {
+  animation: items-spin 1s linear infinite;
 }

@@ -1,3 +1,4 @@
+
 import {
   Plus,
   Wallet,
@@ -6,16 +7,22 @@ import {
   ArrowUpRight
 } from "lucide-react";
 
+import { useState, useEffect } from "react";
+
 import Sidebar from "./components/Sidebar";
 import Topbar from "./components/Topbar";
 import ProjectHeader from "./components/ProjectHeader";
 import MetricCard from "./components/MetricCard";
 import BudgetPanel from "./components/BudgetPanel";
 import GroupsPanel from "./components/GroupsPanel";
-import NewProjectModal from "./components/NewProjectModal";
-import { apiRequest } from "./services/api";
-import { useState, useEffect } from "react";
 import Login from "./components/Login";
+import EditItemModal from "./components/EditItemModal";
+import NewProjectModal from "./components/NewProjectModal";
+import NewGroupModal from "./components/NewGroupModal";
+import NewItemModal from "./components/NewItemModal";
+import DeleteItemModal from "./components/DeleteItemModal";
+
+import { apiRequest } from "./services/api";
 import "./App.css";
 
 function App() {
@@ -23,19 +30,193 @@ function App() {
     return localStorage.getItem("token");
   });
 
+  const [summary, setSummary] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [summaryError, setSummaryError] = useState("");
+
+  const [projects, setProjects] = useState([]);
+  const [selectedProjectId, setSelectedProjectId] = useState("");
+
+  const [showNewProjectModal, setShowNewProjectModal] = useState(false);
+  const [showNewGroupModal, setShowNewGroupModal] = useState(false);
+  const [showNewItemModal, setShowNewItemModal] = useState(false);
+
+  const [selectedGroup, setSelectedGroup] = useState(null);
+
+  // Controle da expansão e dos itens dos grupos
+  const [expandedGroupId, setExpandedGroupId] = useState(null);
+  const [itemsByGroup, setItemsByGroup] = useState({});
+  const [itemsLoading, setItemsLoading] = useState({});
+  const [itemsErrors, setItemsErrors] = useState({});
+
+  const [showEditItemModal, setShowEditItemModal] = useState(false);
+  const [selectedItem, setSelectedItem] = useState(null);
+
+  const [deletingItemId, setDeletingItemId] = useState(null);
+
+  const [itemToDelete, setItemToDelete] = useState(null);
+
   function handleLogin(accessToken) {
     localStorage.setItem("token", accessToken);
     setToken(accessToken);
   }
 
-  const [summary, setSummary] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [summaryError, setSummaryError] = useState("");
-  const [projects, setProjects] = useState([]);
-  const [selectedProjectId, setSelectedProjectId] = useState("");
-  const [showNewProjectModal, setShowNewProjectModal] = useState(false);
+  // Busca os itens de um grupo específico
+  async function loadGroupItems(groupId, force = false) {
+    if (!force && itemsByGroup[groupId]) {
+      return;
+    }
 
+    setItemsLoading((previous) => ({
+      ...previous,
+      [groupId]: true
+    }));
 
+    setItemsErrors((previous) => ({
+      ...previous,
+      [groupId]: ""
+    }));
+
+    try {
+      const data = await apiRequest(
+        `/api/projects/${selectedProjectId}/expense-groups/${groupId}/items`
+      );
+
+      setItemsByGroup((previous) => ({
+        ...previous,
+        [groupId]: data
+      }));
+    } catch (error) {
+      setItemsErrors((previous) => ({
+        ...previous,
+        [groupId]: error.message
+      }));
+    } finally {
+      setItemsLoading((previous) => ({
+        ...previous,
+        [groupId]: false
+      }));
+    }
+  }
+
+  // Expande ou recolhe um grupo
+  async function handleToggleGroup(groupId) {
+    if (expandedGroupId === groupId) {
+      setExpandedGroupId(null);
+      return;
+    }
+
+    setExpandedGroupId(groupId);
+    await loadGroupItems(groupId);
+  }
+
+  // Limpa os itens carregados ao trocar de planejamento
+  useEffect(() => {
+    setExpandedGroupId(null);
+    setItemsByGroup({});
+    setItemsLoading({});
+    setItemsErrors({});
+  }, [selectedProjectId]);
+
+  async function handleGroupCreated() {
+    try {
+      const data = await apiRequest(
+        `/api/projects/${selectedProjectId}/summary`
+      );
+
+      setSummary(data);
+      setShowNewGroupModal(false);
+    } catch (error) {
+      setSummaryError(error.message);
+    }
+  }
+
+  function handleAddItem(group) {
+    setSelectedGroup(group);
+    setShowNewItemModal(true);
+  }
+
+  function handleEditItem(item, group) {
+    setSelectedItem(item);
+    setSelectedGroup(group);
+    setShowEditItemModal(true);
+  }
+
+  async function handleItemCreated() {
+    try {
+      const data = await apiRequest(
+        `/api/projects/${selectedProjectId}/summary`
+      );
+
+      setSummary(data);
+
+      if (selectedGroup) {
+        await loadGroupItems(selectedGroup.id, true);
+        setExpandedGroupId(selectedGroup.id);
+      }
+
+      setShowNewItemModal(false);
+      setSelectedGroup(null);
+    } catch (error) {
+      setSummaryError(error.message);
+    }
+  }
+
+  async function handleItemUpdated() {
+    try {
+      const data = await apiRequest(
+        `/api/projects/${selectedProjectId}/summary`
+      );
+
+      setSummary(data);
+
+      if (selectedGroup) {
+        await loadGroupItems(selectedGroup.id, true);
+        setExpandedGroupId(selectedGroup.id);
+      }
+
+      setShowEditItemModal(false);
+      setSelectedItem(null);
+      setSelectedGroup(null);
+
+    } catch (error) {
+      setSummaryError(error.message);
+    }
+  }
+
+  async function handleDeleteItem(item, group) {
+    setDeletingItemId(item.id);
+
+    try {
+      await apiRequest(
+        `/api/projects/${selectedProjectId}/expense-groups/${group.id}/items/${item.id}`,
+        {
+          method: "DELETE"
+        }
+      );
+
+      const data = await apiRequest(
+        `/api/projects/${selectedProjectId}/summary`
+      );
+
+      setSummary(data);
+
+      await loadGroupItems(group.id, true);
+
+      setItemToDelete(null);
+
+    } catch (error) {
+      alert(error.message);
+    } finally {
+      setDeletingItemId(null);
+    }
+  }
+
+  function handleRequestDelete(item, group) {
+    setItemToDelete({ item, group });
+  }
+
+  // Carrega o resumo do planejamento selecionado
   useEffect(() => {
     async function carregarResumo() {
       try {
@@ -60,7 +241,7 @@ function App() {
     }
   }, [token, selectedProjectId]);
 
-
+  // Carrega os planejamentos do usuário
   useEffect(() => {
     async function carregarProjetos() {
       try {
@@ -85,9 +266,9 @@ function App() {
     }
   }, [token]);
 
-
   const project = summary
     ? {
+      id: summary.id,
       name: summary.name,
       type: summary.type === "imovel" ? "Imóvel" : summary.type,
       description: summary.description,
@@ -108,7 +289,6 @@ function App() {
     ? Number(summary.estimated_budget_balance)
     : 0;
 
-  // Formatação de valores monetários.
   const formatCurrency = (value) =>
     new Intl.NumberFormat("pt-BR", {
       style: "currency",
@@ -149,15 +329,6 @@ function App() {
     }
   }
 
-  async function testarAPI() {
-    try {
-      const resposta = await apiRequest("/");
-      console.log("Resposta do backend:", resposta);
-    } catch (error) {
-      console.error("Erro na API:", error.message);
-    }
-  }
-
   if (!token) {
     return <Login onLogin={handleLogin} />;
   }
@@ -191,6 +362,14 @@ function App() {
     );
   }
 
+  if (!project) {
+    return (
+      <div className="login-page">
+        <p>Nenhum planejamento selecionado.</p>
+      </div>
+    );
+  }
+
   return (
     <div className="app-layout">
       <Sidebar />
@@ -202,9 +381,7 @@ function App() {
           <section className="welcome-section">
             <div>
               <span className="eyebrow">SEU ESPAÇO FINANCEIRO</span>
-
               <h1>Visão geral</h1>
-
               <p>
                 Acompanhe seus projetos e mantenha seus objetivos em dia.
               </p>
@@ -272,6 +449,16 @@ function App() {
             <GroupsPanel
               groups={project.groups}
               formatCurrency={formatCurrency}
+              onAddGroup={() => setShowNewGroupModal(true)}
+              onAddItem={handleAddItem}
+              expandedGroupId={expandedGroupId}
+              onToggleGroup={handleToggleGroup}
+              itemsByGroup={itemsByGroup}
+              itemsLoading={itemsLoading}
+              itemsErrors={itemsErrors}
+              onEditItem={handleEditItem}
+              onDeleteItem={handleRequestDelete}
+              deletingItemId={deletingItemId}
             />
           </section>
 
@@ -281,10 +468,58 @@ function App() {
           </footer>
         </div>
       </main>
+
       {showNewProjectModal && (
         <NewProjectModal
           onClose={() => setShowNewProjectModal(false)}
           onCreated={handleProjectCreated}
+        />
+      )}
+
+      {showNewGroupModal && (
+        <NewGroupModal
+          projectId={project.id}
+          onClose={() => setShowNewGroupModal(false)}
+          onCreated={handleGroupCreated}
+        />
+      )}
+
+      {showNewItemModal && selectedGroup && (
+        <NewItemModal
+          projectId={project.id}
+          groupId={selectedGroup.id}
+          onClose={() => {
+            setShowNewItemModal(false);
+            setSelectedGroup(null);
+          }}
+          onCreated={handleItemCreated}
+        />
+      )}
+
+      {showEditItemModal && selectedItem && selectedGroup && (
+        <EditItemModal
+          projectId={project.id}
+          groupId={selectedGroup.id}
+          item={selectedItem}
+          onClose={() => {
+            setShowEditItemModal(false);
+            setSelectedItem(null);
+            setSelectedGroup(null);
+          }}
+          onUpdated={handleItemUpdated}
+        />
+      )}
+
+      {itemToDelete && (
+        <DeleteItemModal
+          item={itemToDelete.item}
+          onClose={() => setItemToDelete(null)}
+          onConfirm={() =>
+            handleDeleteItem(
+              itemToDelete.item,
+              itemToDelete.group
+            )
+          }
         />
       )}
     </div>
