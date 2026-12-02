@@ -147,4 +147,140 @@ router.post("/", async (req, res) => {
   }
 });
 
+
+// PATCH - Editar grupo de despesas
+router.patch("/:groupId", async (req, res) => {
+  try {
+    const projectId = Number(req.params.projectId);
+    const groupId = Number(req.params.groupId);
+    const { name, description } = req.body;
+
+    if (
+      !Number.isInteger(projectId) ||
+      projectId <= 0 ||
+      !Number.isInteger(groupId) ||
+      groupId <= 0
+    ) {
+      return res.status(400).json({
+        mensagem: "ID do planejamento ou grupo inválido"
+      });
+    }
+
+    if (!name || typeof name !== "string" || !name.trim()) {
+      return res.status(400).json({
+        mensagem: "O nome do grupo é obrigatório"
+      });
+    }
+
+    const role = await getProjectRole(projectId, req.user.id);
+
+    if (!role) {
+      return res.status(403).json({
+        mensagem: "Você não tem acesso a este planejamento"
+      });
+    }
+
+    if (!["owner", "editor"].includes(role)) {
+      return res.status(403).json({
+        mensagem: "Você não tem permissão para editar grupos"
+      });
+    }
+
+    const result = await pool.query(
+      `UPDATE expense_groups
+       SET name = $1,
+           description = $2,
+           updated_at = NOW()
+       WHERE id = $3
+         AND project_id = $4
+       RETURNING *`,
+      [
+        name.trim(),
+        description?.trim() || null,
+        groupId,
+        projectId
+      ]
+    );
+
+    if (result.rowCount === 0) {
+      return res.status(404).json({
+        mensagem: "Grupo não encontrado"
+      });
+    }
+
+    return res.json({
+      mensagem: "Grupo atualizado com sucesso",
+      grupo: result.rows[0]
+    });
+
+  } catch (error) {
+    console.error("Erro ao editar grupo:", error);
+
+    return res.status(500).json({
+      mensagem: "Erro interno ao editar grupo"
+    });
+  }
+});
+
+
+// DELETE - Excluir grupo de despesas
+router.delete("/:groupId", async (req, res) => {
+  try {
+    const projectId = Number(req.params.projectId);
+    const groupId = Number(req.params.groupId);
+
+    if (
+      !Number.isInteger(projectId) ||
+      projectId <= 0 ||
+      !Number.isInteger(groupId) ||
+      groupId <= 0
+    ) {
+      return res.status(400).json({
+        mensagem: "ID do planejamento ou grupo inválido"
+      });
+    }
+
+    const role = await getProjectRole(projectId, req.user.id);
+
+    if (!role) {
+      return res.status(403).json({
+        mensagem: "Você não tem acesso a este planejamento"
+      });
+    }
+
+    if (!["owner", "editor"].includes(role)) {
+      return res.status(403).json({
+        mensagem: "Você não tem permissão para excluir grupos"
+      });
+    }
+
+    const result = await pool.query(
+      `DELETE FROM expense_groups
+       WHERE id = $1
+         AND project_id = $2
+       RETURNING *`,
+      [groupId, projectId]
+    );
+
+    if (result.rowCount === 0) {
+      return res.status(404).json({
+        mensagem: "Grupo não encontrado"
+      });
+    }
+
+    return res.json({
+      mensagem: "Grupo excluído com sucesso",
+      grupo: result.rows[0]
+    });
+
+  } catch (error) {
+    console.error("Erro ao excluir grupo:", error);
+
+    return res.status(500).json({
+      mensagem: "Erro interno ao excluir grupo"
+    });
+  }
+});
+
+
 export default router;

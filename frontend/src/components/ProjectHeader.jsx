@@ -1,11 +1,17 @@
-
-import { House, ChevronDown } from "lucide-react";
+import {
+  House,
+  ChevronDown,
+  Pencil,
+  Trash2
+} from "lucide-react";
 
 function ProjectHeader({
   project,
   projects,
   selectedProjectId,
-  onProjectChange
+  onProjectChange,
+  onEditProject,
+  onDeleteProject
 }) {
   return (
     <section className="project-heading">
@@ -15,7 +21,19 @@ function ProjectHeader({
 
       <div className="project-title">
         <div className="project-name-line">
-          <h2>{project.name}</h2>
+          <div className="project-title-actions">
+            <h2>{project.name}</h2>
+
+            <button
+              className="icon-button project-edit-button"
+              type="button"
+              onClick={() => onEditProject(project)}
+              title="Editar projeto"
+              aria-label="Editar projeto"
+            >
+              <Pencil size={16} />
+            </button>
+          </div>
 
           <span className="status-pill">
             <span className="status-dot" />
@@ -41,6 +59,15 @@ function ProjectHeader({
 
         <ChevronDown size={16} />
       </div>
+      <button
+        className="icon-button project-delete-button"
+        type="button"
+        onClick={() => onDeleteProject(project)}
+        title="Excluir planejamento"
+        aria-label="Excluir planejamento"
+      >
+        <Trash2 size={17} />
+      </button>
     </section>
   );
 }

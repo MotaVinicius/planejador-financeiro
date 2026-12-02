@@ -3,7 +3,8 @@ import {
   CalendarDays,
   Pencil,
   Trash2,
-  LoaderCircle
+  LoaderCircle,
+  ShoppingBag
 } from "lucide-react";
 
 function ItemsList({
@@ -12,7 +13,8 @@ function ItemsList({
   loading,
   onEditItem,
   onDeleteItem,
-  deletingItemId
+  deletingItemId,
+  onManageLinks
 }) {
   function getStatus(status) {
     const statuses = {
@@ -95,6 +97,15 @@ function ItemsList({
               {status.label}
             </span>
 
+            <button
+              className="icon-button"
+              type="button"
+              onClick={() => onManageLinks(item)}
+              title={`Opções de compra de ${item.name}`}
+              aria-label={`Opções de compra de ${item.name}`}
+            >
+              <ShoppingBag size={16} />
+            </button>
             <button
               className="icon-button item-edit-button"
               type="button"

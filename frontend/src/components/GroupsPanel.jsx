@@ -1,10 +1,14 @@
 
+import { useState } from "react";
+
 import {
   Plus,
   ArrowUpRight,
   MoreHorizontal,
   House,
-  ChevronDown
+  ChevronDown,
+  Pencil,
+  Trash2
 } from "lucide-react";
 
 import ItemsList from "./ItemsList";
@@ -21,8 +25,13 @@ function GroupsPanel({
   itemsErrors,
   onEditItem,
   onDeleteItem,
-  deletingItemId
+  deletingItemId,
+  onEditGroup,
+  onDeleteGroup,
+  onManageLinks
 }) {
+  const [openMenuGroupId, setOpenMenuGroupId] = useState(null);
+
   return (
     <div className="panel groups-panel">
       <div className="panel-heading">
@@ -31,13 +40,14 @@ function GroupsPanel({
           <p>Organize os custos por categoria</p>
         </div>
 
-        <button className="text-button">
+        <button className="text-button" type="button">
           Ver todos <ArrowUpRight size={15} />
         </button>
       </div>
 
       {groups.map((group) => {
         const isExpanded = expandedGroupId === group.id;
+        const isMenuOpen = openMenuGroupId === group.id;
 
         return (
           <div className="group-card" key={group.id}>
@@ -47,6 +57,7 @@ function GroupsPanel({
                 onClick={() => onToggleGroup(group.id)}
                 aria-expanded={isExpanded}
                 title={isExpanded ? "Recolher grupo" : "Expandir grupo"}
+                type="button"
               >
                 <div className="group-icon">
                   <House size={19} />
@@ -68,13 +79,49 @@ function GroupsPanel({
                 <span>Estimado</span>
               </div>
 
-              <button
-                className="icon-button"
-                aria-label="Opções do grupo"
-                type="button"
-              >
-                <MoreHorizontal size={19} />
-              </button>
+              <div className="group-options">
+                <button
+                  className="icon-button"
+                  aria-label={`Opções de ${group.name}`}
+                  aria-expanded={isMenuOpen}
+                  title="Opções do grupo"
+                  type="button"
+                  onClick={() =>
+                    setOpenMenuGroupId(
+                      isMenuOpen ? null : group.id
+                    )
+                  }
+                >
+                  <MoreHorizontal size={19} />
+                </button>
+
+                {isMenuOpen && (
+                  <div className="group-options-menu">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setOpenMenuGroupId(null);
+                        onEditGroup(group);
+                      }}
+                    >
+                      <Pencil size={15} />
+                      Editar grupo
+                    </button>
+
+                    <button
+                      type="button"
+                      className="group-delete-option"
+                      onClick={() => {
+                        setOpenMenuGroupId(null);
+                        onDeleteGroup(group);
+                      }}
+                    >
+                      <Trash2 size={15} />
+                      Excluir grupo
+                    </button>
+                  </div>
+                )}
+              </div>
 
               <button
                 className="add-item-button"
@@ -101,6 +148,7 @@ function GroupsPanel({
                     onEditItem={(item) => onEditItem(item, group)}
                     onDeleteItem={(item) => onDeleteItem(item, group)}
                     deletingItemId={deletingItemId}
+                    onManageLinks={(item) => onManageLinks(item, group)}
                   />
                 )}
               </div>

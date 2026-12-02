@@ -21,7 +21,11 @@ import NewProjectModal from "./components/NewProjectModal";
 import NewGroupModal from "./components/NewGroupModal";
 import NewItemModal from "./components/NewItemModal";
 import DeleteItemModal from "./components/DeleteItemModal";
-
+import EditGroupModal from "./components/EditGroupModal";
+import DeleteGroupModal from "./components/DeleteGroupModal";
+import ItemLinksModal from "./components/ItemLinksModal";
+import EditProjectModal from "./components/EditProjectModal";
+import DeleteProjectModal from "./components/DeleteProjectModal";
 import { apiRequest } from "./services/api";
 import "./App.css";
 
@@ -40,6 +44,8 @@ function App() {
   const [showNewProjectModal, setShowNewProjectModal] = useState(false);
   const [showNewGroupModal, setShowNewGroupModal] = useState(false);
   const [showNewItemModal, setShowNewItemModal] = useState(false);
+  const [showEditProjectModal, setShowEditProjectModal] = useState(false);
+  const [selectedProjectToEdit, setSelectedProjectToEdit] = useState(null);
 
   const [selectedGroup, setSelectedGroup] = useState(null);
 
@@ -55,6 +61,19 @@ function App() {
   const [deletingItemId, setDeletingItemId] = useState(null);
 
   const [itemToDelete, setItemToDelete] = useState(null);
+
+  const [showEditGroupModal, setShowEditGroupModal] = useState(false);
+  const [selectedGroupToEdit, setSelectedGroupToEdit] = useState(null);
+
+  const [groupToDelete, setGroupToDelete] = useState(null);
+  const [deletingGroupId, setDeletingGroupId] = useState(null);
+
+  const [showItemLinksModal, setShowItemLinksModal] = useState(false);
+  const [selectedItemForLinks, setSelectedItemForLinks] = useState(null);
+  const [selectedGroupForLinks, setSelectedGroupForLinks] = useState(null);
+
+  const [projectToDelete, setProjectToDelete] = useState(null);
+  const [deletingProject, setDeletingProject] = useState(false);
 
   function handleLogin(accessToken) {
     localStorage.setItem("token", accessToken);
@@ -97,6 +116,12 @@ function App() {
         [groupId]: false
       }));
     }
+  }
+
+  function handleManageLinks(item, group) {
+    setSelectedItemForLinks(item);
+    setSelectedGroupForLinks(group);
+    setShowItemLinksModal(true);
   }
 
   // Expande ou recolhe um grupo
@@ -184,6 +209,87 @@ function App() {
     }
   }
 
+  function handleEditGroup(group) {
+    setSelectedGroupToEdit(group);
+    setShowEditGroupModal(true);
+  }
+
+  async function handleGroupUpdated() {
+    try {
+      const data = await apiRequest(
+        `/api/projects/${selectedProjectId}/summary`
+      );
+
+      setSummary(data);
+
+      setShowEditGroupModal(false);
+      setSelectedGroupToEdit(null);
+
+    } catch (error) {
+      setSummaryError(error.message);
+    }
+  }
+
+  async function handleProjectUpdated() {
+    try {
+      // Atualiza a lista de planejamentos
+      const updatedProjects = await apiRequest("/api/projects");
+      setProjects(updatedProjects);
+
+      // Atualiza o resumo do planejamento atual
+      const data = await apiRequest(
+        `/api/projects/${selectedProjectId}/summary`
+      );
+
+      setSummary(data);
+
+      // Fecha o modal
+      setShowEditProjectModal(false);
+      setSelectedProjectToEdit(null);
+
+    } catch (error) {
+      setSummaryError(error.message);
+    }
+  }
+
+  async function handleDeleteProject() {
+    if (!projectToDelete) return;
+
+    setDeletingProject(true);
+
+    try {
+      await apiRequest(
+        `/api/projects/${projectToDelete.id}`,
+        {
+          method: "DELETE"
+        }
+      );
+
+      // Busca novamente os planejamentos disponíveis
+      const updatedProjects = await apiRequest("/api/projects");
+
+      setProjects(updatedProjects);
+
+      // Fecha o modal
+      setProjectToDelete(null);
+
+      // Seleciona outro planejamento, se existir
+      if (updatedProjects.length > 0) {
+        setSelectedProjectId(String(updatedProjects[0].id));
+      } else {
+        setSelectedProjectId("");
+        setSummary(null);
+        setSummaryError("Você não possui mais planejamentos.");
+        setLoading(false);
+      }
+
+    } catch (error) {
+      alert(error.message);
+    } finally {
+      setDeletingProject(false);
+    }
+  }
+
   async function handleDeleteItem(item, group) {
     setDeletingItemId(item.id);
 
@@ -209,6 +315,53 @@ function App() {
       alert(error.message);
     } finally {
       setDeletingItemId(null);
+    }
+  }
+
+  function handleRequestDeleteGroup(group) {
+    setGroupToDelete(group);
+  }
+
+  async function handleDeleteGroup() {
+    if (!groupToDelete) return;
+
+    const group = groupToDelete;
+
+    setDeletingGroupId(group.id);
+
+    try {
+      await apiRequest(
+        `/api/projects/${selectedProjectId}/expense-groups/${group.id}`,
+        {
+          method: "DELETE"
+        }
+      );
+
+      // Atualiza o resumo financeiro
+      const data = await apiRequest(
+        `/api/projects/${selectedProjectId}/summary`
+      );
+
+      setSummary(data);
+
+      // Remove os itens desse grupo do cache local
+      setItemsByGroup((current) => {
+        const updated = { ...current };
+        delete updated[group.id];
+        return updated;
+      });
+
+      // Fecha o grupo caso estivesse expandido
+      setExpandedGroupId((current) =>
+        current === group.id ? null : current
+      );
+
+      setGroupToDelete(null);
+
+    } catch (error) {
+      alert(error.message);
+    } finally {
+      setDeletingGroupId(null);
     }
   }
 
@@ -401,9 +554,16 @@ function App() {
             projects={projects}
             selectedProjectId={selectedProjectId}
             onProjectChange={setSelectedProjectId}
+            onEditProject={(project) => {
+              setSelectedProjectToEdit(project);
+              setShowEditProjectModal(true);
+            }}
+            onDeleteProject={(project) => {
+              setProjectToDelete(project);
+            }}
           />
 
-          <section className="metrics-grid">
+          < section className="metrics-grid" >
             <MetricCard
               title="Orçamento total"
               value={formatCurrency(project.budget)}
@@ -459,6 +619,9 @@ function App() {
               onEditItem={handleEditItem}
               onDeleteItem={handleRequestDelete}
               deletingItemId={deletingItemId}
+              onEditGroup={handleEditGroup}
+              onDeleteGroup={handleRequestDeleteGroup}
+              onManageLinks={handleManageLinks}
             />
           </section>
 
@@ -467,62 +630,137 @@ function App() {
             <span>Organização financeira, de forma simples.</span>
           </footer>
         </div>
-      </main>
+      </main >
 
       {showNewProjectModal && (
         <NewProjectModal
           onClose={() => setShowNewProjectModal(false)}
           onCreated={handleProjectCreated}
         />
-      )}
+      )
+      }
 
-      {showNewGroupModal && (
-        <NewGroupModal
-          projectId={project.id}
-          onClose={() => setShowNewGroupModal(false)}
-          onCreated={handleGroupCreated}
-        />
-      )}
+      {
+        showNewGroupModal && (
+          <NewGroupModal
+            projectId={project.id}
+            onClose={() => setShowNewGroupModal(false)}
+            onCreated={handleGroupCreated}
+          />
+        )
+      }
 
-      {showNewItemModal && selectedGroup && (
-        <NewItemModal
-          projectId={project.id}
-          groupId={selectedGroup.id}
-          onClose={() => {
-            setShowNewItemModal(false);
-            setSelectedGroup(null);
-          }}
-          onCreated={handleItemCreated}
-        />
-      )}
+      {
+        showNewItemModal && selectedGroup && (
+          <NewItemModal
+            projectId={project.id}
+            groupId={selectedGroup.id}
+            onClose={() => {
+              setShowNewItemModal(false);
+              setSelectedGroup(null);
+            }}
+            onCreated={handleItemCreated}
+          />
+        )
+      }
 
-      {showEditItemModal && selectedItem && selectedGroup && (
-        <EditItemModal
-          projectId={project.id}
-          groupId={selectedGroup.id}
-          item={selectedItem}
-          onClose={() => {
-            setShowEditItemModal(false);
-            setSelectedItem(null);
-            setSelectedGroup(null);
-          }}
-          onUpdated={handleItemUpdated}
-        />
-      )}
+      {
+        showEditItemModal && selectedItem && selectedGroup && (
+          <EditItemModal
+            projectId={project.id}
+            groupId={selectedGroup.id}
+            item={selectedItem}
+            onClose={() => {
+              setShowEditItemModal(false);
+              setSelectedItem(null);
+              setSelectedGroup(null);
+            }}
+            onUpdated={handleItemUpdated}
+          />
+        )
+      }
 
-      {itemToDelete && (
-        <DeleteItemModal
-          item={itemToDelete.item}
-          onClose={() => setItemToDelete(null)}
-          onConfirm={() =>
-            handleDeleteItem(
-              itemToDelete.item,
-              itemToDelete.group
-            )
-          }
-        />
-      )}
-    </div>
+      {
+        itemToDelete && (
+          <DeleteItemModal
+            item={itemToDelete.item}
+            onClose={() => setItemToDelete(null)}
+            onConfirm={() =>
+              handleDeleteItem(
+                itemToDelete.item,
+                itemToDelete.group
+              )
+            }
+          />
+        )
+      }
+
+      {
+        showEditGroupModal && selectedGroupToEdit && (
+          <EditGroupModal
+            projectId={selectedProjectId}
+            group={selectedGroupToEdit}
+            onClose={() => {
+              setShowEditGroupModal(false);
+              setSelectedGroupToEdit(null);
+            }}
+            onUpdated={handleGroupUpdated}
+          />
+        )
+      }
+
+      {
+        groupToDelete && (
+          <DeleteGroupModal
+            group={groupToDelete}
+            onClose={() => setGroupToDelete(null)}
+            onConfirm={handleDeleteGroup}
+            loading={deletingGroupId === groupToDelete.id}
+          />
+        )
+      }
+
+      {
+        showItemLinksModal &&
+        selectedItemForLinks &&
+        selectedGroupForLinks && (
+          <ItemLinksModal
+            projectId={selectedProjectId}
+            groupId={selectedGroupForLinks.id}
+            item={selectedItemForLinks}
+            onClose={() => {
+              setShowItemLinksModal(false);
+              setSelectedItemForLinks(null);
+              setSelectedGroupForLinks(null);
+            }}
+          />
+        )
+      }
+
+      {
+        showEditProjectModal && selectedProjectToEdit && (
+          <EditProjectModal
+            project={selectedProjectToEdit}
+            onClose={() => {
+              setShowEditProjectModal(false);
+              setSelectedProjectToEdit(null);
+            }}
+            onUpdated={handleProjectUpdated}
+          />
+        )
+      }
+
+      {
+        projectToDelete && (
+          <DeleteProjectModal
+            project={projectToDelete}
+            onClose={() => setProjectToDelete(null)}
+            onConfirm={handleDeleteProject}
+            loading={deletingProject}
+          />
+        )
+      }
+    </div >
   );
 }
 
