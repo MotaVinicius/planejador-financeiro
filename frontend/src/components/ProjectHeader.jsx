@@ -2,7 +2,8 @@ import {
   House,
   ChevronDown,
   Pencil,
-  Trash2
+  Trash2,
+  Users
 } from "lucide-react";
 
 function ProjectHeader({
@@ -11,7 +12,8 @@ function ProjectHeader({
   selectedProjectId,
   onProjectChange,
   onEditProject,
-  onDeleteProject
+  onDeleteProject,
+  onManageMembers
 }) {
   return (
     <section className="project-heading">
@@ -59,6 +61,15 @@ function ProjectHeader({
 
         <ChevronDown size={16} />
       </div>
+      <button
+        className="icon-button project-share-button"
+        type="button"
+        onClick={onManageMembers}
+        title="Compartilhar planejamento"
+        aria-label="Compartilhar planejamento"
+      >
+        <Users size={17} />
+      </button>
       <button
         className="icon-button project-delete-button"
         type="button"

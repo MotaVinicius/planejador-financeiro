@@ -4,7 +4,8 @@ import {
   Wallet,
   TrendingUp,
   ReceiptText,
-  ArrowUpRight
+  ArrowUpRight,
+  FolderPlus
 } from "lucide-react";
 
 import { useState, useEffect } from "react";
@@ -26,6 +27,7 @@ import DeleteGroupModal from "./components/DeleteGroupModal";
 import ItemLinksModal from "./components/ItemLinksModal";
 import EditProjectModal from "./components/EditProjectModal";
 import DeleteProjectModal from "./components/DeleteProjectModal";
+import MembersModal from "./components/MembersModal";
 import { apiRequest } from "./services/api";
 import "./App.css";
 
@@ -74,6 +76,8 @@ function App() {
 
   const [projectToDelete, setProjectToDelete] = useState(null);
   const [deletingProject, setDeletingProject] = useState(false);
+
+  const [showMembersModal, setShowMembersModal] = useState(false);
 
   function handleLogin(accessToken) {
     localStorage.setItem("token", accessToken);
@@ -405,9 +409,12 @@ function App() {
         if (data.length > 0) {
           setSelectedProjectId(String(data[0].id));
         } else {
-          setSummaryError("Nenhum planejamento encontrado para sua conta.");
+          setSelectedProjectId("");
+          setSummary(null);
+          setSummaryError("");
           setLoading(false);
         }
+
       } catch (error) {
         setSummaryError(error.message);
         setLoading(false);
@@ -517,8 +524,41 @@ function App() {
 
   if (!project) {
     return (
-      <div className="login-page">
-        <p>Nenhum planejamento selecionado.</p>
+      <div className="empty-project-page">
+        <div className="empty-project-card">
+
+          <div className="empty-project-icon">
+            <FolderPlus size={36} />
+          </div>
+
+          <span className="eyebrow">
+            SEU ESPAÇO FINANCEIRO
+          </span>
+
+          <h1>Vamos começar?</h1>
+
+          <p>
+            Você ainda não possui planejamentos.
+            Crie seu primeiro projeto e comece a organizar
+            seus gastos, metas e objetivos.
+          </p>
+
+          <button
+            className="primary-button"
+            onClick={() => setShowNewProjectModal(true)}
+          >
+            <Plus size={18} />
+            Criar meu primeiro planejamento
+          </button>
+
+        </div>
+
+        {showNewProjectModal && (
+          <NewProjectModal
+            onClose={() => setShowNewProjectModal(false)}
+            onCreated={handleProjectCreated}
+          />
+        )}
       </div>
     );
   }
@@ -561,6 +601,7 @@ function App() {
             onDeleteProject={(project) => {
               setProjectToDelete(project);
             }}
+            onManageMembers={() => setShowMembersModal(true)}
           />
 
           < section className="metrics-grid" >
@@ -760,6 +801,14 @@ function App() {
           />
         )
       }
+
+      {showMembersModal && (
+        <MembersModal
+          projectId={selectedProjectId}
+          userRole={summary?.user_role}
+          onClose={() => setShowMembersModal(false)}
+        />
+      )}
     </div >
   );
 }
