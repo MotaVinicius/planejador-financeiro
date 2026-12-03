@@ -12,12 +12,14 @@ router.use(authMiddleware);
 router.get("/", async (req, res) => {
   try {
     const result = await pool.query(
-      `SELECT p.*
-       FROM projects p
-       INNER JOIN project_members pm
-         ON pm.project_id = p.id
-       WHERE pm.user_id = $1
-       ORDER BY p.id ASC`,
+      `SELECT
+   p.*,
+   pm.role AS user_role
+ FROM projects p
+ INNER JOIN project_members pm
+   ON pm.project_id = p.id
+ WHERE pm.user_id = $1
+ ORDER BY p.id ASC`,
       [req.user.id]
     );
 

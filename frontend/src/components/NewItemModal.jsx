@@ -9,8 +9,6 @@ function NewItemModal({ projectId, groupId, onClose, onCreated }) {
   const [description, setDescription] = useState("");
   const [quantity, setQuantity] = useState("1");
   const [estimatedUnitValue, setEstimatedUnitValue] = useState("0");
-  const [actualUnitValue, setActualUnitValue] = useState("0");
-  const [status, setStatus] = useState("pending");
   const [dueDate, setDueDate] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -32,8 +30,7 @@ function NewItemModal({ projectId, groupId, onClose, onCreated }) {
             description,
             quantity: Number(quantity),
             estimated_unit_value: Number(estimatedUnitValue),
-            actual_unit_value: Number(actualUnitValue),
-            status,
+            status: "pending",
             due_date: dueDate || null
           })
         }
@@ -120,40 +117,18 @@ function NewItemModal({ projectId, groupId, onClose, onCreated }) {
             </div>
 
             <div>
-              <label htmlFor="item-status">Status</label>
-              <select
-                id="item-status"
-                value={status}
-                onChange={(event) => setStatus(event.target.value)}
-              >
-                <option value="pending">Pendente</option>
-                <option value="in_progress">Em andamento</option>
-                <option value="completed">Concluído</option>
-              </select>
-            </div>
-
-            <div>
-              <label htmlFor="item-estimated">Valor estimado unitário (R$)</label>
+              <label htmlFor="item-estimated">
+                Valor estimado unitário (R$)
+              </label>
               <input
                 id="item-estimated"
                 type="number"
                 min="0"
                 step="0.01"
                 value={estimatedUnitValue}
-                onChange={(event) => setEstimatedUnitValue(event.target.value)}
-                required
-              />
-            </div>
-
-            <div>
-              <label htmlFor="item-actual">Valor realizado unitário (R$)</label>
-              <input
-                id="item-actual"
-                type="number"
-                min="0"
-                step="0.01"
-                value={actualUnitValue}
-                onChange={(event) => setActualUnitValue(event.target.value)}
+                onChange={(event) =>
+                  setEstimatedUnitValue(event.target.value)
+                }
                 required
               />
             </div>

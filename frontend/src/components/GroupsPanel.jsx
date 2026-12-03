@@ -28,7 +28,8 @@ function GroupsPanel({
   deletingItemId,
   onEditGroup,
   onDeleteGroup,
-  onManageLinks
+  onManageLinks,
+  onTogglePurchased
 }) {
   const [openMenuGroupId, setOpenMenuGroupId] = useState(null);
 
@@ -87,9 +88,7 @@ function GroupsPanel({
                   title="Opções do grupo"
                   type="button"
                   onClick={() =>
-                    setOpenMenuGroupId(
-                      isMenuOpen ? null : group.id
-                    )
+                    setOpenMenuGroupId(isMenuOpen ? null : group.id)
                   }
                 >
                   <MoreHorizontal size={19} />
@@ -149,6 +148,7 @@ function GroupsPanel({
                     onDeleteItem={(item) => onDeleteItem(item, group)}
                     deletingItemId={deletingItemId}
                     onManageLinks={(item) => onManageLinks(item, group)}
+                    onTogglePurchased={(item) => onTogglePurchased(item, group)}
                   />
                 )}
               </div>

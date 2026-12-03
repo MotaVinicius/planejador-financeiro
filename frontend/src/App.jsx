@@ -28,6 +28,8 @@ import ItemLinksModal from "./components/ItemLinksModal";
 import EditProjectModal from "./components/EditProjectModal";
 import DeleteProjectModal from "./components/DeleteProjectModal";
 import MembersModal from "./components/MembersModal";
+import Home from "./components/Home";
+import PurchaseItemModal from "./components/PurchaseItemModal";
 import { apiRequest } from "./services/api";
 import "./App.css";
 
@@ -67,6 +69,10 @@ function App() {
   const [showEditGroupModal, setShowEditGroupModal] = useState(false);
   const [selectedGroupToEdit, setSelectedGroupToEdit] = useState(null);
 
+  const [showPurchaseItemModal, setShowPurchaseItemModal] = useState(false);
+  const [itemToPurchase, setItemToPurchase] = useState(null);
+  const [groupToPurchase, setGroupToPurchase] = useState(null);
+
   const [groupToDelete, setGroupToDelete] = useState(null);
   const [deletingGroupId, setDeletingGroupId] = useState(null);
 
@@ -78,6 +84,10 @@ function App() {
   const [deletingProject, setDeletingProject] = useState(false);
 
   const [showMembersModal, setShowMembersModal] = useState(false);
+
+  const [activePage, setActivePage] = useState("home");
+  const [showFirstProjectSuggestion, setShowFirstProjectSuggestion] = useState(true);
+
 
   function handleLogin(accessToken) {
     localStorage.setItem("token", accessToken);
@@ -120,6 +130,11 @@ function App() {
         [groupId]: false
       }));
     }
+  }
+
+  function handleSelectProject(project) {
+    setSelectedProjectId(String(project.id));
+    setActivePage("dashboard");
   }
 
   function handleManageLinks(item, group) {
@@ -169,6 +184,40 @@ function App() {
     setSelectedItem(item);
     setSelectedGroup(group);
     setShowEditItemModal(true);
+  }
+
+  async function handleTogglePurchased(item, group) {
+    // Se já estiver comprado, desmarca e volta para pendente.
+    if (item.status === "completed") {
+      try {
+        await apiRequest(
+          `/api/projects/${selectedProjectId}/expense-groups/${group.id}/items/${item.id}`,
+          {
+            method: "PATCH",
+            body: JSON.stringify({
+              status: "pending"
+            })
+          }
+        );
+
+        const data = await apiRequest(
+          `/api/projects/${selectedProjectId}/summary`
+        );
+
+        setSummary(data);
+        await loadGroupItems(group.id, true);
+
+      } catch (error) {
+        alert(error.message);
+      }
+
+      return;
+    }
+
+    // Se ainda não estiver comprado, abre o modal.
+    setItemToPurchase(item);
+    setGroupToPurchase(group);
+    setShowPurchaseItemModal(true);
   }
 
   async function handleItemCreated() {
@@ -406,14 +455,10 @@ function App() {
 
         setProjects(data);
 
-        if (data.length > 0) {
-          setSelectedProjectId(String(data[0].id));
-        } else {
-          setSelectedProjectId("");
-          setSummary(null);
-          setSummaryError("");
-          setLoading(false);
-        }
+        setSelectedProjectId("");
+        setSummary(null);
+        setSummaryError("");
+        setLoading(false);
 
       } catch (error) {
         setSummaryError(error.message);
@@ -522,6 +567,81 @@ function App() {
     );
   }
 
+  if (["home", "my-projects", "shared-projects"].includes(activePage)) {
+    return (
+      <div className="app-layout">
+        <Sidebar
+          activePage={activePage}
+          onNavigate={setActivePage}
+        />
+
+        <main className="main-content">
+          <Topbar />
+
+          <Home
+            projects={projects}
+            onSelectProject={handleSelectProject}
+            onNewProject={() => setShowNewProjectModal(true)}
+            activePage={activePage}
+          />
+        </main>
+
+        {projects.length === 0 && showFirstProjectSuggestion && (
+          <div className="first-project-overlay">
+            <div className="first-project-modal">
+              <button
+                className="first-project-close"
+                onClick={() => setShowFirstProjectSuggestion(false)}
+                aria-label="Fechar sugestão"
+              >
+                ×
+              </button>
+
+              <div className="empty-project-icon">
+                <FolderPlus size={36} />
+              </div>
+
+              <span className="eyebrow">SEU ESPAÇO FINANCEIRO</span>
+
+              <h2>Comece seu primeiro planejamento</h2>
+
+              <p>
+                Você ainda não participa de nenhum planejamento.
+                Que tal criar o primeiro e começar a organizar
+                seus gastos, metas e objetivos?
+              </p>
+
+              <button
+                className="primary-button"
+                onClick={() => {
+                  setShowFirstProjectSuggestion(false);
+                  setShowNewProjectModal(true);
+                }}
+              >
+                <Plus size={18} />
+                Criar meu primeiro planejamento
+              </button>
+
+              <button
+                className="first-project-dismiss"
+                onClick={() => setShowFirstProjectSuggestion(false)}
+              >
+                Agora não
+              </button>
+            </div>
+          </div>
+        )}
+
+        {showNewProjectModal && (
+          <NewProjectModal
+            onClose={() => setShowNewProjectModal(false)}
+            onCreated={handleProjectCreated}
+          />
+        )}
+      </div>
+    );
+  }
+
   if (!project) {
     return (
       <div className="empty-project-page">
@@ -565,7 +685,10 @@ function App() {
 
   return (
     <div className="app-layout">
-      <Sidebar />
+      <Sidebar
+        activePage={activePage}
+        onNavigate={setActivePage}
+      />
 
       <main className="main-content">
         <Topbar />
@@ -622,6 +745,15 @@ function App() {
             />
 
             <MetricCard
+              title="Saldo estimado"
+              value={formatCurrency(balance)}
+              description="Disponível após os gastos previstos"
+              icon={<ArrowUpRight size={19} />}
+              iconVariant="dark"
+              highlight
+            />
+
+            <MetricCard
               title="Gastos realizados"
               value={formatCurrency(project.actual)}
               description="Valores já desembolsados"
@@ -630,13 +762,16 @@ function App() {
             />
 
             <MetricCard
-              title="Saldo estimado"
-              value={formatCurrency(balance)}
-              description="Disponível após os gastos previstos"
-              icon={<ArrowUpRight size={19} />}
-              iconVariant="dark"
-              highlight
+              title="Falta gastar"
+              value={formatCurrency(
+                Number(project.estimated) - Number(project.actual)
+              )}
+              description="Estimado menos realizado"
+              icon={<TrendingUp size={19} />}
+              iconVariant="gold"
             />
+
+            
           </section>
 
           <section className="content-grid">
@@ -663,6 +798,7 @@ function App() {
               onEditGroup={handleEditGroup}
               onDeleteGroup={handleRequestDeleteGroup}
               onManageLinks={handleManageLinks}
+              onTogglePurchased={handleTogglePurchased}
             />
           </section>
 
@@ -773,6 +909,34 @@ function App() {
               setShowItemLinksModal(false);
               setSelectedItemForLinks(null);
               setSelectedGroupForLinks(null);
+            }}
+          />
+        )
+      }
+
+      {
+        showPurchaseItemModal && itemToPurchase && groupToPurchase && (
+          <PurchaseItemModal
+            projectId={selectedProjectId}
+            groupId={groupToPurchase.id}
+            item={itemToPurchase}
+            onClose={() => {
+              setShowPurchaseItemModal(false);
+              setItemToPurchase(null);
+              setGroupToPurchase(null);
+            }}
+            onPurchased={async () => {
+              const data = await apiRequest(
+                `/api/projects/${selectedProjectId}/summary`
+              );
+
+              setSummary(data);
+
+              await loadGroupItems(groupToPurchase.id, true);
+
+              setShowPurchaseItemModal(false);
+              setItemToPurchase(null);
+              setGroupToPurchase(null);
             }}
           />
         )

@@ -11,10 +11,6 @@ function EditItemModal({ projectId, groupId, item, onClose, onUpdated }) {
   const [estimatedUnitValue, setEstimatedUnitValue] = useState(
     String(item.estimated_unit_value)
   );
-  const [actualUnitValue, setActualUnitValue] = useState(
-    String(item.actual_unit_value)
-  );
-  const [status, setStatus] = useState(item.status || "pending");
   const [dueDate, setDueDate] = useState(
     item.due_date ? item.due_date.slice(0, 10) : ""
   );
@@ -38,8 +34,6 @@ function EditItemModal({ projectId, groupId, item, onClose, onUpdated }) {
             description: description || null,
             quantity: Number(quantity),
             estimated_unit_value: Number(estimatedUnitValue),
-            actual_unit_value: Number(actualUnitValue),
-            status,
             due_date: dueDate || null
           })
         }
@@ -121,19 +115,6 @@ function EditItemModal({ projectId, groupId, item, onClose, onUpdated }) {
             </div>
 
             <div>
-              <label htmlFor="edit-item-status">Status</label>
-              <select
-                id="edit-item-status"
-                value={status}
-                onChange={(event) => setStatus(event.target.value)}
-              >
-                <option value="pending">Pendente</option>
-                <option value="in_progress">Em andamento</option>
-                <option value="completed">Concluído</option>
-              </select>
-            </div>
-
-            <div>
               <label htmlFor="edit-item-estimated">
                 Valor estimado unitário (R$)
               </label>
@@ -144,21 +125,6 @@ function EditItemModal({ projectId, groupId, item, onClose, onUpdated }) {
                 step="0.01"
                 value={estimatedUnitValue}
                 onChange={(event) => setEstimatedUnitValue(event.target.value)}
-                required
-              />
-            </div>
-
-            <div>
-              <label htmlFor="edit-item-actual">
-                Valor realizado unitário (R$)
-              </label>
-              <input
-                id="edit-item-actual"
-                type="number"
-                min="0"
-                step="0.01"
-                value={actualUnitValue}
-                onChange={(event) => setActualUnitValue(event.target.value)}
                 required
               />
             </div>

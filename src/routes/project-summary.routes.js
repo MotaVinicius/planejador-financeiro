@@ -52,9 +52,15 @@ router.get("/", async (req, res) => {
               ) AS total_estimated,
 
               COALESCE(
-                  SUM(i.quantity * i.actual_unit_value),
-                  0
-              ) AS total_actual
+    SUM(
+        CASE
+            WHEN i.status = 'completed'
+            THEN i.quantity * i.actual_unit_value
+            ELSE 0
+        END
+    ),
+    0
+) AS total_actual
 
           FROM expense_groups g
 
@@ -76,9 +82,15 @@ router.get("/", async (req, res) => {
               ) AS total_estimated,
 
               COALESCE(
-                  SUM(i.quantity * i.actual_unit_value),
-                  0
-              ) AS total_actual
+    SUM(
+        CASE
+            WHEN i.status = 'completed'
+            THEN i.quantity * i.actual_unit_value
+            ELSE 0
+        END
+    ),
+    0
+) AS total_actual
 
           FROM expense_groups g
 

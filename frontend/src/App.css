@@ -1260,6 +1260,19 @@
   border-radius: 9px;
 }
 
+.expense-item-icon {
+  transition:
+    color 0.2s ease,
+    background 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.expense-item-icon.purchased {
+  color: #4ade80;
+  background: rgba(74, 222, 128, 0.15);
+  box-shadow: 0 0 12px rgba(74, 222, 128, 0.12);
+}
+
 .expense-item-info {
   display: flex;
   flex: 1;
@@ -2213,4 +2226,322 @@
 
 .member-role {
   flex-shrink: 0;
+}
+
+
+/* ========================================
+   HOME - PLANEJAMENTOS
+======================================== */
+
+/* Corrige os botões da Sidebar */
+button.nav-item {
+  width: 100%;
+  font-family: inherit;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+
+/* Mantém o visual ativo da navegação */
+button.nav-item.active {
+  background: linear-gradient(
+    100deg,
+    rgba(34, 211, 238, 0.13),
+    rgba(99, 102, 241, 0.09)
+  );
+}
+
+/* Estrutura da Home */
+.home-page {
+  width: 100%;
+  max-width: 1450px;
+  margin: 0 auto;
+  padding: 43px 5%;
+  box-sizing: border-box;
+  color: var(--text-primary);
+}
+
+/* Cabeçalho */
+.home-welcome {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 42px;
+}
+
+.home-welcome h1 {
+  margin: 10px 0;
+  color: #f5f7ff;
+  font-size: 32px;
+}
+
+.home-welcome p {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+/* Seções */
+.home-project-section {
+  margin-bottom: 38px;
+}
+
+.home-section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  margin-bottom: 18px;
+}
+
+.home-section-heading h2 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0 0 7px;
+  color: var(--text-primary);
+  font-size: 18px;
+}
+
+.home-section-heading p {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+.home-section-heading > span {
+  display: grid;
+  place-items: center;
+  min-width: 30px;
+  height: 30px;
+  padding: 0 8px;
+  box-sizing: border-box;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--bg-card);
+  color: var(--cyan);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* Grade dos cards */
+.home-project-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 18px;
+}
+
+/* Cards */
+button.home-project-card {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  width: 100%;
+  min-height: 190px;
+  padding: 20px;
+  box-sizing: border-box;
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  background: linear-gradient(145deg, #151a27, #101522);
+  color: var(--text-primary);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: 0.25s ease;
+}
+
+button.home-project-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(34, 211, 238, 0.4);
+  background: linear-gradient(145deg, #192333, #15172a);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.22),
+    0 0 18px rgba(34, 211, 238, 0.06);
+}
+
+.home-project-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.home-project-icon {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  background: rgba(34, 211, 238, 0.1);
+  color: var(--cyan);
+}
+
+.home-project-role {
+  padding: 6px 10px;
+  border-radius: 20px;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.home-project-role.owner {
+  color: #c4a5ff;
+  background: rgba(157, 110, 255, 0.13);
+}
+
+.home-project-role.editor {
+  color: #35d9f5;
+  background: rgba(53, 217, 245, 0.12);
+}
+
+.home-project-role.viewer {
+  color: #a5b0c5;
+  background: rgba(165, 176, 197, 0.12);
+}
+
+.home-project-info {
+  margin: 22px 0;
+}
+
+.home-project-info h3 {
+  margin: 0 0 8px;
+  color: var(--text-primary);
+  font-size: 16px;
+}
+
+.home-project-info p {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.home-project-card-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 13px;
+  border-top: 1px solid var(--border);
+  color: var(--cyan);
+  font-size: 11px;
+}
+
+/* Estado vazio */
+.home-empty-message {
+  padding: 22px;
+  border: 1px dashed rgba(148, 163, 184, 0.2);
+  border-radius: 10px;
+  color: var(--text-secondary);
+  background: rgba(255, 255, 255, 0.015);
+  font-size: 12px;
+}
+
+/* Responsividade */
+@media (max-width: 700px) {
+  .home-page {
+    padding: 28px 16px;
+  }
+
+  .home-welcome {
+    align-items: flex-start;
+    flex-direction: column;
+    margin-bottom: 32px;
+  }
+
+  .home-welcome h1 {
+    font-size: 26px;
+  }
+
+  .home-project-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+/* Sugestão de primeiro planejamento */
+.first-project-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(3, 6, 14, 0.68);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.first-project-modal {
+  position: relative;
+  width: 100%;
+  max-width: 440px;
+  padding: 38px 32px 28px;
+  box-sizing: border-box;
+  border: 1px solid rgba(34, 211, 238, 0.25);
+  border-radius: 18px;
+  background: linear-gradient(145deg, #192333, #101522);
+  box-shadow: 0 20px 80px rgba(0, 0, 0, 0.55),
+    0 0 30px rgba(34, 211, 238, 0.08);
+  text-align: center;
+}
+
+.first-project-close {
+  position: absolute;
+  top: 13px;
+  right: 16px;
+  border: none;
+  background: transparent;
+  color: #9ba8bd;
+  font-size: 27px;
+  cursor: pointer;
+}
+
+.first-project-modal .empty-project-icon {
+  display: grid;
+  place-items: center;
+  width: 68px;
+  height: 68px;
+  margin: 0 auto 22px;
+  border: 1px solid rgba(34, 211, 238, 0.2);
+  border-radius: 17px;
+  background: rgba(34, 211, 238, 0.1);
+  color: var(--cyan);
+}
+
+.first-project-modal h2 {
+  margin: 12px 0;
+  color: #f5f7ff;
+  font-size: 23px;
+}
+
+.first-project-modal p {
+  margin: 0 0 25px;
+  color: var(--text-secondary);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.first-project-modal .primary-button {
+  width: 100%;
+  justify-content: center;
+}
+
+.first-project-dismiss {
+  margin-top: 17px;
+  padding: 8px 14px;
+  border: none;
+  background: transparent;
+  color: #9ba8bd;
+  font-family: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.first-project-dismiss:hover,
+.first-project-close:hover {
+  color: var(--cyan);
 }

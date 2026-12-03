@@ -80,8 +80,11 @@ router.get("/", async (req, res) => {
           (i.quantity * i.estimated_unit_value)
             AS total_estimated,
 
-          (i.quantity * i.actual_unit_value)
-            AS total_actual,
+          CASE
+    WHEN i.status = 'completed'
+    THEN (i.quantity * i.actual_unit_value)
+    ELSE 0
+END AS total_actual,
 
           i.status,
           i.due_date,

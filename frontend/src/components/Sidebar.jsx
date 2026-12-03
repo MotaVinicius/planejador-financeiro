@@ -1,12 +1,14 @@
+
 import {
   LayoutDashboard,
   FolderKanban,
+  Users,
   Settings,
   Wallet,
   MoreHorizontal
 } from "lucide-react";
 
-function Sidebar() {
+function Sidebar({ activePage, onNavigate }) {
   return (
     <aside className="sidebar">
       <div className="brand">
@@ -15,7 +17,7 @@ function Sidebar() {
         </div>
 
         <div>
-          <strong>meus planejamentos</strong>
+          <strong>My Planner</strong>
           <span>Organize seus objetivos</span>
         </div>
       </div>
@@ -23,24 +25,41 @@ function Sidebar() {
       <div className="sidebar-section">
         <span className="sidebar-label">MENU PRINCIPAL</span>
 
-        <a className="nav-item active" href="#">
+        <button
+          className={`nav-item ${activePage === "home" ? "active" : ""}`}
+          onClick={() => onNavigate("home")}
+        >
           <LayoutDashboard size={19} />
-          <span>Visão geral</span>
-        </a>
+          <span>Início</span>
+        </button>
 
-        <a className="nav-item" href="#">
+        <button
+          className={`nav-item ${activePage === "my-projects" ? "active" : ""}`}
+          onClick={() => onNavigate("my-projects")}
+        >
           <FolderKanban size={19} />
-          <span>Planejamentos</span>
-        </a>
+          <span>Meus planejamentos</span>
+        </button>
+
+        <button
+          className={`nav-item ${activePage === "shared-projects" ? "active" : ""}`}
+          onClick={() => onNavigate("shared-projects")}
+        >
+          <Users size={19} />
+          <span>Compartilhados comigo</span>
+        </button>
       </div>
 
       <div className="sidebar-section">
         <span className="sidebar-label">PREFERÊNCIAS</span>
 
-        <a className="nav-item" href="#">
+        <button
+          className={`nav-item ${activePage === "settings" ? "active" : ""}`}
+          onClick={() => onNavigate("settings")}
+        >
           <Settings size={19} />
           <span>Configurações</span>
-        </a>
+        </button>
       </div>
 
       <div className="sidebar-bottom">
