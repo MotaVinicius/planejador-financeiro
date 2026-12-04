@@ -727,13 +727,15 @@ function App() {
             onManageMembers={() => setShowMembersModal(true)}
           />
 
-          < section className="metrics-grid" >
+          <section className="metrics-grid">
             <MetricCard
               title="Orçamento total"
               value={formatCurrency(project.budget)}
               description="Valor planejado para o projeto"
               icon={<Wallet size={19} />}
-              iconVariant="neutral"
+              iconVariant="dark"
+              highlight
+              highlightVariant="blue"
             />
 
             <MetricCard
@@ -741,7 +743,9 @@ function App() {
               value={formatCurrency(project.estimated)}
               description="Soma dos valores previstos"
               icon={<TrendingUp size={19} />}
-              iconVariant="gold"
+              iconVariant="red"
+              highlight
+              highlightVariant="red"
             />
 
             <MetricCard
@@ -749,8 +753,9 @@ function App() {
               value={formatCurrency(balance)}
               description="Disponível após os gastos previstos"
               icon={<ArrowUpRight size={19} />}
-              iconVariant="dark"
+              iconVariant={balance >= 0 ? "green" : "red"}
               highlight
+              highlightVariant={balance >= 0 ? "positive" : "negative"}
             />
 
             <MetricCard
@@ -763,22 +768,20 @@ function App() {
 
             <MetricCard
               title="Falta gastar"
-              value={formatCurrency(
-                Number(project.estimated) - Number(project.actual)
-              )}
+              value={formatCurrency(project.estimated - project.actual)}
               description="Estimado menos realizado"
               icon={<TrendingUp size={19} />}
               iconVariant="gold"
             />
-
-            
           </section>
 
           <section className="content-grid">
             <BudgetPanel
               budget={project.budget}
               estimated={project.estimated}
+              actual={project.actual}
               balance={balance}
+              purchasedItems={summary?.purchased_items || []}
               formatCurrency={formatCurrency}
             />
 

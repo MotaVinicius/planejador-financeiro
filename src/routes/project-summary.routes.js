@@ -52,15 +52,15 @@ router.get("/", async (req, res) => {
               ) AS total_estimated,
 
               COALESCE(
-    SUM(
-        CASE
-            WHEN i.status = 'completed'
-            THEN i.quantity * i.actual_unit_value
-            ELSE 0
-        END
-    ),
-    0
-) AS total_actual
+                  SUM(
+                      CASE
+                          WHEN i.status = 'completed'
+                          THEN i.quantity * i.actual_unit_value
+                          ELSE 0
+                      END
+                  ),
+                  0
+              ) AS total_actual
 
           FROM expense_groups g
 
@@ -70,6 +70,34 @@ router.get("/", async (req, res) => {
           WHERE g.project_id = $1
 
           GROUP BY g.id
+      ),
+
+      purchased_items AS (
+          SELECT
+              COALESCE(
+                  json_agg(
+                      json_build_object(
+                          'id', i.id,
+                          'name', i.name,
+                          'category', i.category,
+                          'quantity', i.quantity,
+                          'group_id', g.id,
+                          'group_name', g.name,
+                          'actual_unit_value', i.actual_unit_value,
+                          'total_actual', i.quantity * i.actual_unit_value
+                      )
+                      ORDER BY i.updated_at DESC
+                  ),
+                  '[]'::json
+              ) AS items
+
+          FROM expense_items i
+
+          INNER JOIN expense_groups g
+              ON g.id = i.group_id
+
+          WHERE g.project_id = $1
+            AND i.status = 'completed'
       ),
 
       project_totals AS (
@@ -82,15 +110,15 @@ router.get("/", async (req, res) => {
               ) AS total_estimated,
 
               COALESCE(
-    SUM(
-        CASE
-            WHEN i.status = 'completed'
-            THEN i.quantity * i.actual_unit_value
-            ELSE 0
-        END
-    ),
-    0
-) AS total_actual
+                  SUM(
+                      CASE
+                          WHEN i.status = 'completed'
+                          THEN i.quantity * i.actual_unit_value
+                          ELSE 0
+                      END
+                  ),
+                  0
+              ) AS total_actual
 
           FROM expense_groups g
 
@@ -112,6 +140,8 @@ router.get("/", async (req, res) => {
           pt.total_items,
           pt.total_estimated,
           pt.total_actual,
+
+          pi.items AS purchased_items,
 
           (
               COALESCE(p.budget, 0) - pt.total_estimated
@@ -142,6 +172,7 @@ router.get("/", async (req, res) => {
       FROM projects p
 
       CROSS JOIN project_totals pt
+      CROSS JOIN purchased_items pi
 
       WHERE p.id = $1`,
       [projectId]

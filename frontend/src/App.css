@@ -376,9 +376,17 @@
 
 .metrics-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 14px;
   margin-bottom: 19px;
+}
+
+.metrics-grid > .metric-card:nth-child(-n+3) {
+  grid-column: span 2;
+}
+
+.metrics-grid > .metric-card:nth-child(n+4) {
+  grid-column: span 3;
 }
 
 .metric-card {
@@ -441,6 +449,12 @@
   background: rgba(34, 211, 238, 0.1);
 }
 
+.metric-icon.red {
+  color: #f87171;
+  background: rgba(248, 113, 113, 0.12);
+  box-shadow: 0 0 15px rgba(248, 113, 113, 0.06);
+}
+
 .metric-card>strong {
   display: block;
   font-size: clamp(17px, 1.6vw, 22px);
@@ -456,16 +470,72 @@
   margin-top: 9px;
 }
 
-.highlight-card {
+/* Destaque azul: Orçamento total */
+.highlight-card.blue {
   background:
-    radial-gradient(ellipse at 100% 0%, rgba(34, 211, 238, 0.12), transparent 65%),
+    radial-gradient(
+      ellipse at 100% 0%,
+      rgba(34, 211, 238, 0.12),
+      transparent 65%
+    ),
     #151c2a;
   border-color: rgba(34, 211, 238, 0.2);
 }
 
-.highlight-card>strong {
+.highlight-card.blue > strong {
   color: var(--cyan);
   text-shadow: 0 0 16px rgba(34, 211, 238, 0.15);
+}
+
+/* Destaque vermelho: Gastos estimados */
+.highlight-card.red {
+  background:
+    radial-gradient(
+      ellipse at 100% 0%,
+      rgba(248, 113, 113, 0.12),
+      transparent 65%
+    ),
+    #151c2a;
+  border-color: rgba(248, 113, 113, 0.2);
+}
+
+.highlight-card.red > strong {
+  color: var(--red);
+  text-shadow: 0 0 16px rgba(156, 20, 20, 0.507);
+}
+
+/* Destaque verde: saldo positivo */
+.highlight-card.positive {
+  background:
+    radial-gradient(
+      ellipse at 100% 0%,
+      rgba(74, 222, 128, 0.12),
+      transparent 65%
+    ),
+    #151c2a;
+  border-color: rgba(74, 222, 128, 0.25);
+}
+
+.highlight-card.positive > strong {
+  color: #4ade80;
+  text-shadow: 0 0 16px rgba(74, 222, 128, 0.15);
+}
+
+/* Destaque vermelho: saldo negativo */
+.highlight-card.negative {
+  background:
+    radial-gradient(
+      ellipse at 100% 0%,
+      rgba(248, 113, 113, 0.13),
+      transparent 65%
+    ),
+    #151c2a;
+  border-color: rgba(248, 113, 113, 0.25);
+}
+
+.highlight-card.negative > strong {
+  color: #f87171;
+  text-shadow: 0 0 16px rgba(248, 113, 113, 0.15);
 }
 
 /* PAINÉIS */
@@ -610,6 +680,120 @@
 .budget-footer strong {
   color: var(--text-primary);
   font-size: 15px;
+}
+
+/* Estrutura do painel de orçamento */
+.budget-panel {
+  display: flex;
+  flex-direction: column;
+  min-height: 520px;
+}
+
+/* Cabeçalho com o orçamento total */
+.budget-history-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 18px 0;
+}
+
+.budget-history-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+.budget-history-label svg {
+  color: var(--cyan);
+}
+
+.budget-history-header > strong {
+  color: var(--text-primary);
+  font-size: 19px;
+}
+
+/* Histórico de compras */
+.budget-history {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  margin-top: 22px;
+}
+
+.budget-history-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+  color: var(--text-primary);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.budget-history-title span:last-child {
+  color: var(--text-secondary);
+  font-size: 10px;
+  font-weight: 400;
+}
+
+.budget-history-list {
+  max-height: 230px;
+  overflow-y: auto;
+  padding-right: 6px;
+}
+
+.budget-history-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.budget-history-item-info {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  gap: 5px;
+}
+
+.budget-history-item-info strong {
+  color: var(--text-primary);
+  font-size: 12px;
+}
+
+.budget-history-item-info span {
+  color: var(--text-secondary);
+  font-size: 10px;
+}
+
+.budget-history-item-value {
+  color: var(--text-primary);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.budget-history-item-icon {
+  display: flex;
+  color: #f87171;
+}
+
+.budget-history-empty {
+  padding: 20px 0;
+  color: var(--text-secondary);
+  font-size: 11px;
+  text-align: center;
+}
+
+/* Saldo permanece fora da área de rolagem */
+.budget-footer {
+  margin-top: auto;
+  padding-top: 18px;
 }
 
 /* GRUPOS DE DESPESAS */

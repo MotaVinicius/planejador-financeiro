@@ -4,10 +4,15 @@ function MetricCard({
   description,
   icon,
   iconVariant = "neutral",
-  highlight = false
+  highlight = false,
+  highlightVariant = "blue"
 }) {
   return (
-    <div className={`metric-card ${highlight ? "highlight-card" : ""}`}>
+    <div
+      className={`metric-card ${
+        highlight ? `highlight-card ${highlightVariant}` : ""
+      }`}
+    >
       <div className="metric-top">
         <span>{title}</span>
 
