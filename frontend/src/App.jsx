@@ -29,6 +29,7 @@ import EditProjectModal from "./components/EditProjectModal";
 import DeleteProjectModal from "./components/DeleteProjectModal";
 import MembersModal from "./components/MembersModal";
 import Home from "./components/Home";
+import Profile from "./components/Profile";
 import PurchaseItemModal from "./components/PurchaseItemModal";
 import { apiRequest } from "./services/api";
 import "./App.css";
@@ -88,10 +89,43 @@ function App() {
   const [activePage, setActivePage] = useState("home");
   const [showFirstProjectSuggestion, setShowFirstProjectSuggestion] = useState(true);
 
+  const [user, setUser] = useState(null);
+
+  useEffect(() => {
+    async function loadUser() {
+      try {
+        const data = await apiRequest("/api/users/me");
+        setUser(data.usuario);
+      } catch (error) {
+        console.error("Erro ao carregar usuário:", error.message);
+
+        localStorage.removeItem("token");
+        setToken(null);
+        setUser(null);
+      }
+    }
+
+    if (token) {
+      loadUser();
+    } else {
+      setUser(null);
+    }
+  }, [token]);
+
 
   function handleLogin(accessToken) {
     localStorage.setItem("token", accessToken);
     setToken(accessToken);
+  }
+
+  function handleLogout() {
+    localStorage.removeItem("token");
+    setToken(null);
+    setUser(null);
+    setSummary(null);
+    setProjects([]);
+    setSelectedProjectId("");
+    setActivePage("home");
   }
 
   // Busca os itens de um grupo específico
@@ -573,10 +607,15 @@ function App() {
         <Sidebar
           activePage={activePage}
           onNavigate={setActivePage}
+          user={user}
         />
 
         <main className="main-content">
-          <Topbar />
+          <Topbar
+            user={user}
+            onProfile={() => setActivePage("profile")}
+            onLogout={handleLogout}
+          />
 
           <Home
             projects={projects}
@@ -642,6 +681,31 @@ function App() {
     );
   }
 
+  if (activePage === "profile") {
+    return (
+      <div className="app-layout">
+        <Sidebar
+          activePage={activePage}
+          onNavigate={setActivePage}
+          user={user}
+        />
+
+        <main className="main-content">
+          <Topbar
+            user={user}
+            onProfile={() => setActivePage("profile")}
+            onLogout={handleLogout}
+          />
+
+          <Profile
+            user={user}
+            onUpdated={setUser}
+          />
+        </main>
+      </div>
+    );
+  }
+
   if (!project) {
     return (
       <div className="empty-project-page">
@@ -688,10 +752,15 @@ function App() {
       <Sidebar
         activePage={activePage}
         onNavigate={setActivePage}
+        user={user}
       />
 
       <main className="main-content">
-        <Topbar />
+        <Topbar
+          user={user}
+          onProfile={() => setActivePage("profile")}
+          onLogout={handleLogout}
+        />
 
         <div className="dashboard">
           <section className="welcome-section">
@@ -714,9 +783,6 @@ function App() {
 
           <ProjectHeader
             project={project}
-            projects={projects}
-            selectedProjectId={selectedProjectId}
-            onProjectChange={setSelectedProjectId}
             onEditProject={(project) => {
               setSelectedProjectToEdit(project);
               setShowEditProjectModal(true);

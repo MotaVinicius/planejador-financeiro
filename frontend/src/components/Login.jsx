@@ -1,37 +1,75 @@
 
 import { useState } from "react";
-import { Wallet, LockKeyhole, Mail, LogIn } from "lucide-react";
+import {
+  Wallet,
+  LockKeyhole,
+  Mail,
+  LogIn,
+  UserRound,
+  UserPlus
+} from "lucide-react";
 import { apiRequest } from "../services/api";
 
 function Login({ onLogin }) {
+  const [mode, setMode] = useState("login");
+
+  const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+
   const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
   const [loading, setLoading] = useState(false);
+
+  function changeMode(newMode) {
+    setMode(newMode);
+    setError("");
+    setSuccess("");
+    setPassword("");
+  }
 
   async function handleSubmit(event) {
     event.preventDefault();
 
     setError("");
+    setSuccess("");
     setLoading(true);
 
     try {
-      const data = await apiRequest("/api/auth/login", {
-        method: "POST",
-        body: JSON.stringify({ email, password })
-      });
+      if (mode === "register") {
+        await apiRequest("/api/users", {
+          method: "POST",
+          body: JSON.stringify({
+            name,
+            email,
+            password
+          })
+        });
 
-      if (!data.token) {
-        throw new Error("O servidor não retornou um token de acesso.");
+        setMode("login");
+        setName("");
+        setPassword("");
+        setSuccess("Conta criada com sucesso! Faça login para continuar.");
+      } else {
+        const data = await apiRequest("/api/auth/login", {
+          method: "POST",
+          body: JSON.stringify({ email, password })
+        });
+
+        if (!data.token) {
+          throw new Error("O servidor não retornou um token de acesso.");
+        }
+
+        onLogin(data.token);
       }
-
-      onLogin(data.token);
     } catch (error) {
       setError(error.message);
     } finally {
       setLoading(false);
     }
   }
+
+  const isRegister = mode === "register";
 
   return (
     <main className="login-page">
@@ -41,14 +79,38 @@ function Login({ onLogin }) {
         </div>
 
         <h1>Meus Planejamentos</h1>
+
         <p className="login-subtitle">
-          Entre na sua conta para acessar seus projetos.
+          {isRegister
+            ? "Crie sua conta e comece a organizar seus objetivos."
+            : "Entre na sua conta para acessar seus projetos."}
         </p>
 
         <form onSubmit={handleSubmit}>
+          {isRegister && (
+            <>
+              <label htmlFor="name">Nome completo</label>
+
+              <div className="login-input-wrapper">
+                <UserRound size={18} />
+
+                <input
+                  id="name"
+                  type="text"
+                  placeholder="Seu nome"
+                  value={name}
+                  onChange={(event) => setName(event.target.value)}
+                  required
+                />
+              </div>
+            </>
+          )}
+
           <label htmlFor="email">E-mail</label>
+
           <div className="login-input-wrapper">
             <Mail size={18} />
+
             <input
               id="email"
               type="email"
@@ -60,29 +122,69 @@ function Login({ onLogin }) {
           </div>
 
           <label htmlFor="password">Senha</label>
+
           <div className="login-input-wrapper">
             <LockKeyhole size={18} />
+
             <input
               id="password"
               type="password"
-              placeholder="Digite sua senha"
+              placeholder={
+                isRegister
+                  ? "Crie uma senha (mínimo 8 caracteres)"
+                  : "Digite sua senha"
+              }
               value={password}
               onChange={(event) => setPassword(event.target.value)}
+              minLength={isRegister ? 8 : undefined}
               required
             />
           </div>
 
           {error && <p className="login-error">{error}</p>}
 
+          {success && <p className="login-success">{success}</p>}
+
           <button
             className="login-button"
             type="submit"
             disabled={loading}
           >
-            <LogIn size={18} />
-            {loading ? "Entrando..." : "Entrar"}
+            {isRegister ? <UserPlus size={18} /> : <LogIn size={18} />}
+
+            {loading
+              ? "Aguarde..."
+              : isRegister
+                ? "Criar conta"
+                : "Entrar"}
           </button>
         </form>
+
+        <div className="login-switch">
+          {isRegister ? (
+            <>
+              <span>Já possui uma conta?</span>
+
+              <button
+                type="button"
+                onClick={() => changeMode("login")}
+              >
+                Fazer login
+              </button>
+            </>
+          ) : (
+            <>
+              <span>Ainda não possui uma conta?</span>
+
+              <button
+                type="button"
+                onClick={() => changeMode("register")}
+              >
+                Criar conta
+              </button>
+            </>
+          )}
+        </div>
 
         <span className="login-footer">
           Organização financeira, de forma simples.

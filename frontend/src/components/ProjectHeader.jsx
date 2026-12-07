@@ -1,6 +1,5 @@
 import {
   House,
-  ChevronDown,
   Pencil,
   Trash2,
   Users
@@ -8,9 +7,6 @@ import {
 
 function ProjectHeader({
   project,
-  projects,
-  selectedProjectId,
-  onProjectChange,
   onEditProject,
   onDeleteProject,
   onManageMembers
@@ -46,21 +42,6 @@ function ProjectHeader({
         <p>{project.description}</p>
       </div>
 
-      <div className="project-selector-wrapper">
-        <select
-          className="project-selector"
-          value={selectedProjectId}
-          onChange={(event) => onProjectChange(event.target.value)}
-        >
-          {projects.map((item) => (
-            <option key={item.id} value={String(item.id)}>
-              {item.name}
-            </option>
-          ))}
-        </select>
-
-        <ChevronDown size={16} />
-      </div>
       <button
         className="icon-button project-share-button"
         type="button"
@@ -70,6 +51,7 @@ function ProjectHeader({
       >
         <Users size={17} />
       </button>
+
       <button
         className="icon-button project-delete-button"
         type="button"

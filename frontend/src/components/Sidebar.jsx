@@ -8,7 +8,9 @@ import {
   MoreHorizontal
 } from "lucide-react";
 
-function Sidebar({ activePage, onNavigate }) {
+function Sidebar({ activePage, onNavigate, user }) {
+  const initial = user?.name?.charAt(0)?.toUpperCase() || "U";
+
   return (
     <aside className="sidebar">
       <div className="brand">
@@ -63,11 +65,11 @@ function Sidebar({ activePage, onNavigate }) {
       </div>
 
       <div className="sidebar-bottom">
-        <div className="user-avatar">V</div>
+        <div className="user-avatar">{initial}</div>
 
         <div className="user-info">
-          <strong>Vinicius</strong>
-          <span>Administrador</span>
+          <strong>{user?.name || "Usuário"}</strong>
+          <span>{user?.email || "Conta"}</span>
         </div>
 
         <MoreHorizontal size={20} />
