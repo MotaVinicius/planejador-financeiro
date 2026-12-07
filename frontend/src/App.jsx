@@ -28,6 +28,7 @@ import ItemLinksModal from "./components/ItemLinksModal";
 import EditProjectModal from "./components/EditProjectModal";
 import DeleteProjectModal from "./components/DeleteProjectModal";
 import MembersModal from "./components/MembersModal";
+import ResetPassword from "./components/ResetPassword";
 import Home from "./components/Home";
 import Profile from "./components/Profile";
 import PurchaseItemModal from "./components/PurchaseItemModal";
@@ -566,6 +567,13 @@ function App() {
     } catch (error) {
       console.error("Erro ao atualizar planejamentos:", error.message);
     }
+  }
+
+  const isResetPasswordPage =
+    window.location.pathname === "/reset-password";
+
+  if (isResetPasswordPage) {
+    return <ResetPassword />;
   }
 
   if (!token) {

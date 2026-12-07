@@ -6,8 +6,11 @@ import {
   Mail,
   LogIn,
   UserRound,
-  UserPlus
+  UserPlus,
+  ArrowLeft,
+  KeyRound
 } from "lucide-react";
+
 import { apiRequest } from "../services/api";
 
 function Login({ onLogin }) {
@@ -50,6 +53,17 @@ function Login({ onLogin }) {
         setName("");
         setPassword("");
         setSuccess("Conta criada com sucesso! Faça login para continuar.");
+
+      } else if (mode === "forgot") {
+        await apiRequest("/api/auth/forgot-password", {
+          method: "POST",
+          body: JSON.stringify({ email })
+        });
+
+        setSuccess(
+          "Se o e-mail estiver cadastrado, você receberá um link para redefinir sua senha."
+        );
+
       } else {
         const data = await apiRequest("/api/auth/login", {
           method: "POST",
@@ -62,14 +76,17 @@ function Login({ onLogin }) {
 
         onLogin(data.token);
       }
+
     } catch (error) {
       setError(error.message);
+
     } finally {
       setLoading(false);
     }
   }
 
   const isRegister = mode === "register";
+  const isForgot = mode === "forgot";
 
   return (
     <main className="login-page">
@@ -83,7 +100,9 @@ function Login({ onLogin }) {
         <p className="login-subtitle">
           {isRegister
             ? "Crie sua conta e comece a organizar seus objetivos."
-            : "Entre na sua conta para acessar seus projetos."}
+            : isForgot
+              ? "Informe seu e-mail para receber o link de recuperação."
+              : "Entre na sua conta para acessar seus projetos."}
         </p>
 
         <form onSubmit={handleSubmit}>
@@ -121,25 +140,40 @@ function Login({ onLogin }) {
             />
           </div>
 
-          <label htmlFor="password">Senha</label>
+          {!isForgot && (
+            <>
+              <label htmlFor="password">Senha</label>
 
-          <div className="login-input-wrapper">
-            <LockKeyhole size={18} />
+              <div className="login-input-wrapper">
+                <LockKeyhole size={18} />
 
-            <input
-              id="password"
-              type="password"
-              placeholder={
-                isRegister
-                  ? "Crie uma senha (mínimo 8 caracteres)"
-                  : "Digite sua senha"
-              }
-              value={password}
-              onChange={(event) => setPassword(event.target.value)}
-              minLength={isRegister ? 8 : undefined}
-              required
-            />
-          </div>
+                <input
+                  id="password"
+                  type="password"
+                  placeholder={
+                    isRegister
+                      ? "Crie uma senha (mínimo 8 caracteres)"
+                      : "Digite sua senha"
+                  }
+                  value={password}
+                  onChange={(event) => setPassword(event.target.value)}
+                  minLength={isRegister ? 8 : undefined}
+                  required
+                />
+              </div>
+            </>
+          )}
+
+          {!isRegister && !isForgot && (
+            <div className="forgot-password-link">
+              <button
+                type="button"
+                onClick={() => changeMode("forgot")}
+              >
+                Esqueceu sua senha?
+              </button>
+            </div>
+          )}
 
           {error && <p className="login-error">{error}</p>}
 
@@ -150,18 +184,34 @@ function Login({ onLogin }) {
             type="submit"
             disabled={loading}
           >
-            {isRegister ? <UserPlus size={18} /> : <LogIn size={18} />}
+            {isRegister ? (
+              <UserPlus size={18} />
+            ) : isForgot ? (
+              <KeyRound size={18} />
+            ) : (
+              <LogIn size={18} />
+            )}
 
             {loading
               ? "Aguarde..."
               : isRegister
                 ? "Criar conta"
-                : "Entrar"}
+                : isForgot
+                  ? "Enviar link de recuperação"
+                  : "Entrar"}
           </button>
         </form>
 
         <div className="login-switch">
-          {isRegister ? (
+          {isForgot ? (
+            <button
+              type="button"
+              onClick={() => changeMode("login")}
+            >
+              <ArrowLeft size={15} />
+              Voltar para o login
+            </button>
+          ) : isRegister ? (
             <>
               <span>Já possui uma conta?</span>
 

@@ -2997,3 +2997,33 @@ button.home-project-card:hover {
     width: 100%;
   }
 }
+
+
+.forgot-password-link {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 10px;
+  margin-bottom: 18px;
+}
+
+.forgot-password-link button {
+  background: none;
+  border: none;
+  color: #a78bfa;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  padding: 0;
+  transition: color 0.2s ease;
+}
+
+.forgot-password-link button:hover {
+  color: #c4b5fd;
+}
+
+.login-switch button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
