@@ -1,10 +1,9 @@
-
 @import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap");
 
 :root {
   font-family: "DM Sans", sans-serif;
-  color: #edf1fa;
-  background: #090b12;
+  color: var(--text-primary);
+  background: var(--bg-main);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -13,18 +12,48 @@
   font-optical-sizing: auto;
   font-weight: 400;
 
+  /* Tema Dark Neon — padrão */
   --bg-main: #090b12;
   --bg-sidebar: #080a10;
   --bg-card: #151a27;
   --bg-card-hover: #1a2030;
+
   --border: rgba(148, 163, 184, 0.13);
+
   --text-primary: #edf1fa;
   --text-secondary: #929db2;
   --text-muted: #667085;
+
   --cyan: #22d3ee;
   --purple: #a78bfa;
   --green: #4ade80;
+  --red: #f87171;
+
   --gradient: linear-gradient(110deg, #22d3ee 0%, #6366f1 52%, #a78bfa 100%);
+}
+
+/* Tema Light */
+:root[data-theme="light"] {
+  color: var(--text-primary);
+  background: var(--bg-main);
+
+  --bg-main: #f5f6fa;
+  --bg-sidebar: #ffffff;
+  --bg-card: #ffffff;
+  --bg-card-hover: #f0f2f8;
+
+  --border: rgba(30, 41, 59, 0.12);
+
+  --text-primary: #1e293b;
+  --text-secondary: #64748b;
+  --text-muted: #94a3b8;
+
+  --cyan: #0891b2;
+  --purple: #7c3aed;
+  --green: #16a34a;
+  --red: #dc2626;
+
+  --gradient: linear-gradient(110deg, #0891b2 0%, #6366f1 52%, #7c3aed 100%);
 }
 
 * {
@@ -35,9 +64,15 @@ body {
   margin: 0;
   min-width: 320px;
   min-height: 100vh;
+
   background:
-    radial-gradient(ellipse at 75% 0%, rgba(99, 102, 241, 0.08), transparent 38%),
+    radial-gradient(ellipse at 75% 0%,
+      rgba(99, 102, 241, 0.08),
+      transparent 38%),
     var(--bg-main);
+
+  color: var(--text-primary);
+  transition: background 0.25s ease, color 0.25s ease;
 }
 
 button,

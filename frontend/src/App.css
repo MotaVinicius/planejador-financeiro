@@ -3027,3 +3027,498 @@ button.home-project-card:hover {
   justify-content: center;
   gap: 6px;
 }
+
+
+/* ==============================
+   CONFIGURAÇÕES
+============================== */
+
+.settings-page {
+  padding: 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  max-width: 1100px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.settings-header {
+  margin-bottom: 8px;
+}
+
+.settings-header h1 {
+  font-size: 30px;
+  font-weight: 700;
+  margin: 8px 0;
+}
+
+.settings-header p {
+  color: #999;
+  font-size: 14px;
+}
+
+.settings-section {
+  background: #15151d;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 16px;
+  padding: 24px;
+  transition: border-color 0.2s ease;
+}
+
+.settings-section:hover {
+  border-color: rgba(139, 92, 246, 0.25);
+}
+
+.settings-section-heading {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 22px;
+}
+
+.settings-section-heading > svg {
+  color: #a78bfa;
+  flex-shrink: 0;
+}
+
+.settings-section-heading h2 {
+  font-size: 16px;
+  margin: 0 0 5px;
+}
+
+.settings-section-heading p {
+  color: #888;
+  font-size: 13px;
+  margin: 0;
+}
+
+.settings-option {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px;
+  background: #1c1c27;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 12px;
+  color: #fff;
+  text-align: left;
+}
+
+.settings-option strong,
+.settings-option span {
+  display: block;
+}
+
+.settings-option strong {
+  font-size: 14px;
+  margin-bottom: 6px;
+}
+
+.settings-option span {
+  color: #9292a3;
+  font-size: 12px;
+}
+
+.settings-option-value {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.settings-option-value span {
+  color: #a78bfa;
+  font-size: 13px;
+}
+
+.settings-option-value svg {
+  color: #777;
+}
+
+.settings-empty {
+  padding: 18px;
+  background: #1c1c27;
+  border-radius: 12px;
+  color: #9292a3;
+  font-size: 13px;
+}
+
+.settings-status {
+  color: #4ade80 !important;
+  background: rgba(74, 222, 128, 0.1);
+  border: 1px solid rgba(74, 222, 128, 0.2);
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 12px !important;
+}
+
+@media (max-width: 768px) {
+  .settings-page {
+    padding: 20px 16px;
+  }
+
+  .settings-section {
+    padding: 18px;
+  }
+
+  .settings-option {
+    align-items: flex-start;
+  }
+
+  .settings-option-value {
+    gap: 4px;
+  }
+}
+
+.settings-option-value select {
+  background: var(--bg-card);
+  color: var(--text-primary);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 12px;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  outline: none;
+}
+
+.settings-option-value select:focus {
+  border-color: var(--purple);
+}
+
+
+/* ========================================
+   TEMA LIGHT - ELEMENTOS PRINCIPAIS
+======================================== */
+
+/* Topbar */
+:root[data-theme="light"] .topbar {
+  background: rgba(255, 255, 255, 0.92);
+}
+
+:root[data-theme="light"] .breadcrumb {
+  color: var(--text-secondary);
+}
+
+/* Cabeçalho do planejamento selecionado */
+:root[data-theme="light"] .project-heading {
+  background: linear-gradient(110deg, #ffffff, #f0f2f8);
+}
+
+:root[data-theme="light"] .project-selector {
+  background: #ffffff;
+  color: var(--text-primary);
+}
+
+:root[data-theme="light"] .project-selector:hover,
+:root[data-theme="light"] .project-selector:focus {
+  background: #f0f2f8;
+}
+
+/* Cards de métricas */
+:root[data-theme="light"] .metric-card {
+  background: var(--bg-card);
+}
+
+:root[data-theme="light"] .metric-card > strong {
+  color: var(--text-primary);
+}
+
+:root[data-theme="light"] .metric-description {
+  color: var(--text-secondary);
+}
+
+/* Cards destacados: orçamento, gastos e saldo */
+:root[data-theme="light"] .highlight-card.blue,
+:root[data-theme="light"] .highlight-card.red,
+:root[data-theme="light"] .highlight-card.positive,
+:root[data-theme="light"] .highlight-card.negative {
+  background-color: var(--bg-card);
+}
+
+/* Cards da tela Meus planejamentos */
+:root[data-theme="light"] button.home-project-card {
+  background: linear-gradient(145deg, #ffffff, #f0f2f8);
+  color: var(--text-primary);
+}
+
+:root[data-theme="light"] button.home-project-card:hover {
+  background: linear-gradient(145deg, #ffffff, #e9edf7);
+}
+
+:root[data-theme="light"] .home-welcome h1 {
+  color: var(--text-primary);
+}
+
+
+/* ========================================
+   TEMA LIGHT - CONFIGURAÇÕES
+======================================== */
+
+:root[data-theme="light"] .settings-section {
+  background: var(--bg-card);
+  border-color: var(--border);
+}
+
+:root[data-theme="light"] .settings-section-heading h2 {
+  color: var(--text-primary);
+}
+
+:root[data-theme="light"] .settings-section-heading p,
+:root[data-theme="light"] .settings-header p {
+  color: var(--text-secondary);
+}
+
+:root[data-theme="light"] .settings-option {
+  background: var(--bg-card-hover);
+  border-color: var(--border);
+  color: var(--text-primary);
+}
+
+:root[data-theme="light"] .settings-option strong {
+  color: var(--text-primary);
+}
+
+:root[data-theme="light"] .settings-option span {
+  color: var(--text-secondary);
+}
+
+:root[data-theme="light"] .settings-option-value span {
+  color: var(--purple);
+}
+
+:root[data-theme="light"] .settings-option-value svg {
+  color: var(--text-secondary);
+}
+
+:root[data-theme="light"] .settings-empty {
+  background: var(--bg-card-hover);
+  color: var(--text-secondary);
+}
+
+
+/* ========================================
+   TEMA LIGHT - MEU PERFIL
+======================================== */
+
+:root[data-theme="light"] .profile-heading h1 {
+  color: var(--text-primary);
+}
+
+:root[data-theme="light"] .profile-heading p {
+  color: var(--text-secondary);
+}
+
+:root[data-theme="light"] .profile-card {
+  background: var(--bg-card);
+  border-color: var(--border);
+}
+
+:root[data-theme="light"] .profile-card-heading h2 {
+  color: var(--text-primary);
+}
+
+:root[data-theme="light"] .profile-card-heading p {
+  color: var(--text-secondary);
+}
+
+:root[data-theme="light"] .profile-section-icon {
+  color: var(--cyan);
+  background: rgba(8, 145, 178, 0.1);
+}
+
+:root[data-theme="light"] .profile-section-icon.security {
+  color: var(--green);
+  background: rgba(22, 163, 74, 0.1);
+}
+
+:root[data-theme="light"] .profile-form-group label {
+  color: var(--text-primary);
+}
+
+:root[data-theme="light"] .profile-input-wrapper {
+  background: var(--bg-card-hover);
+  border-color: var(--border);
+  color: var(--text-secondary);
+}
+
+:root[data-theme="light"] .profile-input-wrapper:focus-within {
+  border-color: var(--cyan);
+}
+
+:root[data-theme="light"] .profile-input-wrapper input {
+  color: var(--text-primary);
+}
+
+:root[data-theme="light"] .profile-input-wrapper input::placeholder {
+  color: var(--text-muted);
+}
+
+
+/* ========================================
+   LAYOUT - SIDEBAR FIXA E CONTEÚDO COM SCROLL
+======================================== */
+
+.app-layout {
+  display: flex;
+  width: 100%;
+  height: 100vh;
+  min-height: 0;
+  overflow: hidden;
+  align-items: stretch;
+}
+
+.sidebar {
+  width: 250px;
+  min-width: 250px;
+  max-width: 250px;
+  height: 100vh;
+  min-height: 0;
+  flex: 0 0 250px;
+  overflow: hidden;
+}
+
+.main-content {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  height: 100vh;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+}
+
+.user-avatar {
+  overflow: hidden;
+}
+
+.user-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: inherit;
+  display: block;
+}
+
+.topbar-avatar {
+  overflow: hidden;
+}
+
+.topbar-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: inherit;
+  display: block;
+}
+
+
+/* Foto de perfil */
+.profile-image-section {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  margin: 24px 0;
+}
+
+.profile-image-preview {
+  width: 112px;
+  height: 112px;
+  min-width: 112px;
+  border-radius: 50%;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-card-hover);
+  border: 2px solid var(--border);
+  color: var(--text-muted);
+}
+
+.profile-image-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.profile-image-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.profile-image-select-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  background: var(--bg-card-hover);
+  color: var(--text-primary);
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  transition: 0.2s;
+}
+
+.profile-image-select-button:hover {
+  border-color: var(--cyan);
+  color: var(--cyan);
+}
+
+.profile-image-hint,
+.profile-image-filename {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.profile-image-buttons {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.profile-remove-image-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  transition: 0.2s;
+}
+
+.profile-remove-image-button:hover {
+  color: #ef4444;
+  border-color: #ef4444;
+}
+
+.profile-remove-image-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+@media (max-width: 600px) {
+  .profile-image-section {
+    align-items: flex-start;
+    gap: 16px;
+  }
+
+  .profile-image-preview {
+    width: 88px;
+    height: 88px;
+    min-width: 88px;
+  }
+}

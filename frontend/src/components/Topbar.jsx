@@ -10,9 +10,7 @@ function Topbar({ user, onProfile, onLogout }) {
   return (
     <header className="topbar">
       <div className="breadcrumb">
-        <span>Workspace</span>
-        <span>/</span>
-        <strong>Visão geral</strong>
+        <strong></strong>
       </div>
 
       <div className="topbar-right">
@@ -26,7 +24,13 @@ function Topbar({ user, onProfile, onLogout }) {
             onClick={() => setMenuOpen((current) => !current)}
             type="button"
           >
-            <div className="topbar-avatar">{initial}</div>
+            <div className="topbar-avatar">
+              {user?.profileImageUrl ? (
+                <img src={user.profileImageUrl} alt="Foto de perfil" />
+              ) : (
+                initial
+              )}
+            </div>
             <ChevronDown size={15} />
           </button>
 

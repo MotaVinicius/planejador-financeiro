@@ -29,6 +29,7 @@ import EditProjectModal from "./components/EditProjectModal";
 import DeleteProjectModal from "./components/DeleteProjectModal";
 import MembersModal from "./components/MembersModal";
 import ResetPassword from "./components/ResetPassword";
+import Settings from "./components/Settings";
 import Home from "./components/Home";
 import Profile from "./components/Profile";
 import PurchaseItemModal from "./components/PurchaseItemModal";
@@ -92,11 +93,38 @@ function App() {
 
   const [user, setUser] = useState(null);
 
+  const [theme, setTheme] = useState(() => {
+    return localStorage.getItem("theme") || "dark";
+  });
+
+  useEffect(() => {
+    document.documentElement.setAttribute("data-theme", theme);
+    localStorage.setItem("theme", theme);
+  }, [theme]);
+
   useEffect(() => {
     async function loadUser() {
       try {
         const data = await apiRequest("/api/users/me");
-        setUser(data.usuario);
+
+        let profileImageUrl = null;
+
+        try {
+          const imageData = await apiRequest(
+            "/api/users/me/profile-image"
+          );
+
+          profileImageUrl = imageData.imageUrl;
+        } catch (imageError) {
+          // O usuário pode ainda não possuir foto.
+          console.log("Usuário sem foto de perfil.");
+        }
+
+        setUser({
+          ...data.usuario,
+          profileImageUrl
+        });
+
       } catch (error) {
         console.error("Erro ao carregar usuário:", error.message);
 
@@ -708,6 +736,32 @@ function App() {
           <Profile
             user={user}
             onUpdated={setUser}
+          />
+        </main>
+      </div>
+    );
+  }
+
+  if (activePage === "settings") {
+    return (
+      <div className="app-layout">
+        <Sidebar
+          activePage={activePage}
+          onNavigate={setActivePage}
+          user={user}
+        />
+
+        <main className="main-content">
+          <Topbar
+            user={user}
+            onProfile={() => setActivePage("profile")}
+            onLogout={handleLogout}
+          />
+
+          <Settings
+            user={user}
+            theme={theme}
+            onThemeChange={setTheme}
           />
         </main>
       </div>

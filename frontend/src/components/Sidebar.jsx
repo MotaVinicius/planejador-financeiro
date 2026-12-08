@@ -4,8 +4,7 @@ import {
   FolderKanban,
   Users,
   Settings,
-  Wallet,
-  MoreHorizontal
+  Wallet
 } from "lucide-react";
 
 function Sidebar({ activePage, onNavigate, user }) {
@@ -65,14 +64,19 @@ function Sidebar({ activePage, onNavigate, user }) {
       </div>
 
       <div className="sidebar-bottom">
-        <div className="user-avatar">{initial}</div>
+        <div className="user-avatar">
+          {user?.profileImageUrl ? (
+            <img src={user.profileImageUrl} alt="Foto de perfil" />
+          ) : (
+            initial
+          )}
+        </div>
 
         <div className="user-info">
           <strong>{user?.name || "Usuário"}</strong>
           <span>{user?.email || "Conta"}</span>
         </div>
 
-        <MoreHorizontal size={20} />
       </div>
     </aside>
   );

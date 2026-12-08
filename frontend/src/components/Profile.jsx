@@ -1,11 +1,14 @@
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   UserRound,
   Mail,
   LockKeyhole,
   Save,
-  ShieldCheck
+  ShieldCheck,
+  Camera,
+  Trash2,
+  ImagePlus
 } from "lucide-react";
 import { apiRequest } from "../services/api";
 
@@ -25,6 +28,26 @@ function Profile({ user, onUpdated }) {
   const [savingProfile, setSavingProfile] = useState(false);
   const [savingPassword, setSavingPassword] = useState(false);
 
+  // Estados da foto de perfil
+  const [selectedFile, setSelectedFile] = useState(null);
+  const [previewUrl, setPreviewUrl] = useState(null);
+  const [savingImage, setSavingImage] = useState(false);
+  const [imageError, setImageError] = useState("");
+  const [imageSuccess, setImageSuccess] = useState("");
+
+  // Cria e libera a URL temporária da prévia
+  useEffect(() => {
+    if (!selectedFile) {
+      setPreviewUrl(null);
+      return;
+    }
+
+    const objectUrl = URL.createObjectURL(selectedFile);
+    setPreviewUrl(objectUrl);
+
+    return () => URL.revokeObjectURL(objectUrl);
+  }, [selectedFile]);
+
   async function handleProfileSubmit(event) {
     event.preventDefault();
 
@@ -38,7 +61,13 @@ function Profile({ user, onUpdated }) {
         body: JSON.stringify({ name, email })
       });
 
-      onUpdated(data.usuario);
+      // Preserva a foto de perfil já carregada
+      onUpdated({
+        ...user,
+        ...data.usuario,
+        profileImageUrl: user?.profileImageUrl || null
+      });
+
       setProfileSuccess("Dados pessoais atualizados com sucesso.");
     } catch (error) {
       setProfileError(error.message);
@@ -86,6 +115,102 @@ function Profile({ user, onUpdated }) {
     }
   }
 
+  // Seleciona e valida a imagem
+  function handleImageSelect(event) {
+    const file = event.target.files?.[0];
+
+    if (!file) return;
+
+    setImageError("");
+    setImageSuccess("");
+
+    const allowedTypes = [
+      "image/jpeg",
+      "image/png",
+      "image/webp"
+    ];
+
+    if (!allowedTypes.includes(file.type)) {
+      setImageError("Formato inválido. Escolha JPEG, PNG ou WebP.");
+      event.target.value = "";
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      setImageError("A imagem deve ter no máximo 5 MB.");
+      event.target.value = "";
+      return;
+    }
+
+    setSelectedFile(file);
+  }
+
+  // Envia a imagem para o backend e Cloudflare R2
+  async function handleImageUpload() {
+    if (!selectedFile) {
+      setImageError("Selecione uma imagem primeiro.");
+      return;
+    }
+
+    setImageError("");
+    setImageSuccess("");
+    setSavingImage(true);
+
+    try {
+      const formData = new FormData();
+      formData.append("image", selectedFile);
+
+      await apiRequest("/api/users/me/profile-image", {
+        method: "POST",
+        body: formData
+      });
+
+      // Busca uma nova URL assinada da imagem
+      const imageData = await apiRequest(
+        "/api/users/me/profile-image"
+      );
+
+      onUpdated({
+        ...user,
+        profileImageUrl: imageData.imageUrl
+      });
+
+      setSelectedFile(null);
+      setImageSuccess("Foto de perfil atualizada com sucesso.");
+    } catch (error) {
+      setImageError(error.message);
+    } finally {
+      setSavingImage(false);
+    }
+  }
+
+  // Remove a foto de perfil
+  async function handleImageDelete() {
+    setImageError("");
+    setImageSuccess("");
+    setSavingImage(true);
+
+    try {
+      await apiRequest("/api/users/me/profile-image", {
+        method: "DELETE"
+      });
+
+      onUpdated({
+        ...user,
+        profileImageUrl: null
+      });
+
+      setSelectedFile(null);
+      setImageSuccess("Foto de perfil removida com sucesso.");
+    } catch (error) {
+      setImageError(error.message);
+    } finally {
+      setSavingImage(false);
+    }
+  }
+
+  const displayedImage = previewUrl || user?.profileImageUrl;
+
   return (
     <div className="profile-page">
       <section className="profile-heading">
@@ -96,6 +221,92 @@ function Profile({ user, onUpdated }) {
         </div>
       </section>
 
+      {/* Foto de perfil */}
+      <section className="profile-card">
+        <div className="profile-card-heading">
+          <div className="profile-section-icon">
+            <Camera size={20} />
+          </div>
+
+          <div>
+            <h2>Foto de perfil</h2>
+            <p>Personalize sua conta com uma imagem.</p>
+          </div>
+        </div>
+
+        <div className="profile-image-section">
+          <div className="profile-image-preview">
+            {displayedImage ? (
+              <img src={displayedImage} alt="Prévia da foto de perfil" />
+            ) : (
+              <UserRound size={42} />
+            )}
+          </div>
+
+          <div className="profile-image-actions">
+            <label
+              htmlFor="profile-image-input"
+              className="profile-image-select-button"
+            >
+              <ImagePlus size={17} />
+              Escolher imagem
+            </label>
+
+            <input
+              id="profile-image-input"
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              onChange={handleImageSelect}
+              disabled={savingImage}
+              hidden
+            />
+
+            <span className="profile-image-hint">
+              JPEG, PNG ou WebP. Máximo de 5 MB.
+            </span>
+          </div>
+        </div>
+
+        {selectedFile && (
+          <p className="profile-image-filename">
+            Arquivo selecionado: {selectedFile.name}
+          </p>
+        )}
+
+        {imageError && (
+          <p className="profile-message error">{imageError}</p>
+        )}
+
+        {imageSuccess && (
+          <p className="profile-message success">{imageSuccess}</p>
+        )}
+
+        <div className="profile-image-buttons">
+          <button
+            className="primary-button profile-save-button"
+            type="button"
+            onClick={handleImageUpload}
+            disabled={!selectedFile || savingImage}
+          >
+            <Save size={17} />
+            {savingImage ? "Enviando..." : "Salvar foto"}
+          </button>
+
+          {user?.profileImageUrl && (
+            <button
+              className="profile-remove-image-button"
+              type="button"
+              onClick={handleImageDelete}
+              disabled={savingImage}
+            >
+              <Trash2 size={17} />
+              Remover foto
+            </button>
+          )}
+        </div>
+      </section>
+
+      {/* Dados pessoais */}
       <section className="profile-card">
         <div className="profile-card-heading">
           <div className="profile-section-icon">
@@ -160,6 +371,7 @@ function Profile({ user, onUpdated }) {
         </form>
       </section>
 
+      {/* Segurança */}
       <section className="profile-card">
         <div className="profile-card-heading">
           <div className="profile-section-icon security">
