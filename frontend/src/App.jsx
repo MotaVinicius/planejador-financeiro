@@ -102,29 +102,71 @@ function App() {
     localStorage.setItem("theme", theme);
   }, [theme]);
 
+
   useEffect(() => {
+    let refreshTimer;
+
+    async function refreshProfileImage() {
+      try {
+        const imageData = await apiRequest(
+          "/api/users/me/profile-image"
+        );
+
+        setUser((currentUser) => {
+          if (!currentUser) return currentUser;
+
+          return {
+            ...currentUser,
+            profileImageUrl: imageData.imageUrl
+          };
+        });
+
+        // Renova um minuto antes da expiração.
+        const expiresIn = imageData.expiresIn || 900;
+        const refreshIn = Math.max(expiresIn - 60, 60) * 1000;
+
+        refreshTimer = setTimeout(
+          refreshProfileImage,
+          refreshIn
+        );
+      } catch (error) {
+        // 404 significa que o usuário ainda não possui foto.
+        if (error.message.includes("404")) {
+          setUser((currentUser) => {
+            if (!currentUser) return currentUser;
+
+            return {
+              ...currentUser,
+              profileImageUrl: null
+            };
+          });
+
+          return;
+        }
+
+        console.error(
+          "Erro ao renovar URL da foto:",
+          error.message
+        );
+
+        // Tenta novamente após um minuto em caso de falha.
+        refreshTimer = setTimeout(
+          refreshProfileImage,
+          60 * 1000
+        );
+      }
+    }
+
     async function loadUser() {
       try {
         const data = await apiRequest("/api/users/me");
 
-        let profileImageUrl = null;
-
-        try {
-          const imageData = await apiRequest(
-            "/api/users/me/profile-image"
-          );
-
-          profileImageUrl = imageData.imageUrl;
-        } catch (imageError) {
-          // O usuário pode ainda não possuir foto.
-          console.log("Usuário sem foto de perfil.");
-        }
-
         setUser({
           ...data.usuario,
-          profileImageUrl
+          profileImageUrl: null
         });
 
+        await refreshProfileImage();
       } catch (error) {
         console.error("Erro ao carregar usuário:", error.message);
 
@@ -139,7 +181,14 @@ function App() {
     } else {
       setUser(null);
     }
+
+    return () => {
+      if (refreshTimer) {
+        clearTimeout(refreshTimer);
+      }
+    };
   }, [token]);
+
 
 
   function handleLogin(accessToken) {
